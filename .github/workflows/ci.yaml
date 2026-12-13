@@ -1,0 +1,46 @@
+name: Run CI Tests
+
+on:
+  pull_request:
+    paths-ignore:
+      - 'README.md'
+      - 'LICENSE'
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3
+
+      - name: Show System
+        run: |
+          uname -a
+          xcodebuild -version
+          swift --version
+          just --version
+
+      - name: Run Tests
+        run: just tests
+
+      - name: Build Bundle
+        run: just bundle
+
+      - name: Validate Bundle
+        run: |
+          plutil -lint .build/Only2FA.app/Contents/Info.plist
+          test -x .build/Only2FA.app/Contents/MacOS/Only2FA
+          test -f .build/Only2FA.app/Contents/Resources/Only2FA.icns
+          codesign --verify --strict --verbose=2 .build/Only2FA.app
