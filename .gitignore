@@ -1,0 +1,28 @@
+*~
+~*
+
+# OS files
+**/.DS_Store
+.AppleDouble
+.LSOverride
+
+# Swift Package Manager
+.build/
+.swiftpm/
+DerivedData/
+.index-build/
+
+# Xcode
+*.xcuserstate
+xcuserdata/
+*.xcodeproj/
+*.xcworkspace/
+
+# Build products
+*.app/
+*.dSYM/
+*.swiftmodule
+*.o
+
+# Generated app icon (rebuild with `just icon`)
+packaging/Only2FA.icns
