@@ -104,6 +104,109 @@ icon:
 release:
     swift build -c release
 
+# build a universal, version-stamped app image (unsigned)
+[group('deploy')]
+stage version build="0":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    version="{{ version }}"
+    build="{{ build }}"
+    version="${version#v}"
+    if [ "$build" = "0" ]; then
+        build="$(date -u +%Y%m%d%H%M%S)"
+    fi
+    if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+        echo "version must look like 1.2.3 (got '$version')" >&2
+        exit 1
+    fi
+
+    rm -rf dist
+    mkdir -p "dist/Only2FA.app/Contents/MacOS" "dist/Only2FA.app/Contents/Resources"
+
+    swift build -c release --triple arm64-apple-macosx15.0 --scratch-path .build/release-arm64
+    swift build -c release --triple x86_64-apple-macosx15.0 --scratch-path .build/release-x86_64
+
+    arm="$(swift build -c release --triple arm64-apple-macosx15.0 --scratch-path .build/release-arm64 --show-bin-path)"
+    x86="$(swift build -c release --triple x86_64-apple-macosx15.0 --scratch-path .build/release-x86_64 --show-bin-path)"
+
+    lipo -create "$arm/Only2FA" "$x86/Only2FA" -output "dist/Only2FA.app/Contents/MacOS/Only2FA"
+
+    cp packaging/Info.plist "dist/Only2FA.app/Contents/Info.plist"
+    [ -f packaging/Only2FA.icns ] || just icon
+    cp packaging/Only2FA.icns "dist/Only2FA.app/Contents/Resources/Only2FA.icns"
+
+    plutil -replace CFBundleShortVersionString -string "$version" "dist/Only2FA.app/Contents/Info.plist"
+    plutil -replace CFBundleVersion -string "$build" "dist/Only2FA.app/Contents/Info.plist"
+
+    plutil -lint "dist/Only2FA.app/Contents/Info.plist"
+    lipo -info "dist/Only2FA.app/Contents/MacOS/Only2FA"
+    echo "staged dist/Only2FA.app (version $version, build $build)"
+
+# build, sign, and package a Mac App Store installer
+[group('deploy')]
+artifact version build="0": (stage version build)
+    #!/usr/bin/env bash
+    set -euo pipefail
+    version="{{ version }}"
+    version="${version#v}"
+    app="dist/Only2FA.app"
+    pkg="dist/Only2FA-${version}.pkg"
+
+    team="${APPLE_TEAM_ID:-}"
+    profile="${MAS_PROVISIONING_PROFILE:-}"
+    app_identity="${APP_SIGN_IDENTITY:-}"
+    installer_identity="${INSTALLER_SIGN_IDENTITY:-}"
+
+    if [ -z "$team" ]; then
+        echo "APPLE_TEAM_ID is required" >&2
+        exit 1
+    fi
+    if [ -z "$profile" ] || [ ! -f "$profile" ]; then
+        echo "MAS_PROVISIONING_PROFILE must point to a .provisionprofile file" >&2
+        exit 1
+    fi
+    if [ -z "$app_identity" ]; then
+        echo "APP_SIGN_IDENTITY is required (for example 'Apple Distribution: ...')" >&2
+        exit 1
+    fi
+    if [ -z "$installer_identity" ]; then
+        echo "INSTALLER_SIGN_IDENTITY is required (for example 'Mac Installer Distribution: ...')" >&2
+        exit 1
+    fi
+
+    cp "$profile" "$app/Contents/embedded.provisionprofile"
+
+    entitlements="$(mktemp -t only2fa-entitlements)"
+    trap 'rm -f "$entitlements"' EXIT
+
+    cat > "$entitlements" <<EOF
+    <?xml version="1.0" encoding="UTF-8"?>
+    <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+    <plist version="1.0">
+    <dict>
+        <key>com.apple.application-identifier</key>
+        <string>${team}.net.cattlecloud.only2fa</string>
+        <key>com.apple.developer.team-identifier</key>
+        <string>${team}</string>
+        <key>com.apple.security.app-sandbox</key>
+        <true/>
+    </dict>
+    </plist>
+    EOF
+
+    codesign --force --options runtime --timestamp \
+        --entitlements "$entitlements" \
+        --sign "$app_identity" \
+        "$app"
+
+    codesign --verify --deep --strict --verbose=2 "$app"
+
+    productbuild --component "$app" /Applications --sign "$installer_identity" "$pkg"
+    pkgutil --check-signature "$pkg"
+    shasum -a 256 "$pkg" > "$pkg.sha256"
+
+    echo "created $pkg"
+
 # run the test suite
 [group('build')]
 tests:
@@ -112,7 +215,7 @@ tests:
 # remove build artifacts
 [group('build')]
 clean:
-    rm -rf .build
+    rm -rf .build dist
 
 # delete local account metadata
 [group('data')]

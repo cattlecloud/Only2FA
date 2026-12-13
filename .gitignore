@@ -24,5 +24,8 @@ xcuserdata/
 *.swiftmodule
 *.o
 
+# Staged release artifacts
+dist/
+
 # Generated app icon (rebuild with `just icon`)
 packaging/Only2FA.icns

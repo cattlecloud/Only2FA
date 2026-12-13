@@ -57,6 +57,21 @@ just keychain-reset  # remove the Keychain vault (prompts for access)
 just reveal          # open the data folder in Finder
 ```
 
+## Releasing
+
+Only2FA ships through the Mac App Store. Releases are tag-driven:
+
+```sh
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+Local staging without signing:
+
+```sh
+just stage 1.0.0
+```
+
 ## License
 
 AGPL-3.0. See [LICENSE](LICENSE).
