@@ -1,0 +1,64 @@
+# Only2FA
+
+Only2FA is a free and open source macOS 2FA authenticator application.
+
+Manage any number of websites / issuers by pasting in a given base32 secret
+or `otpauth://` URL. Keeps secrets safe in your Apple Keychain.
+
+No Ads. No purchases. No telemetry.
+
+Built with SwiftUI, AppKit, CryptoKit, and the Security framework.
+Zero third-party dependencies.
+
+## Features
+
+- Supports TOTP (RFC 6238) with SHA-1, SHA-256, and SHA-512, 6–8 digits
+- Create account by pasting a Base32 token; `otpauth://` URLs also work
+- Live updating codes with countdown ring
+- Click a row to copy the 6-8 digit code
+- Secrets stored in your Apple login Keychain
+
+## Requirements
+
+- macOS 27 or newer
+- Swift 6.4 toolchain (Command Line Tools are sufficient)
+- [just](https://github.com/casey/just) Command Runner
+
+## Build and run
+
+```sh
+just run       # build the .app bundle and launch it
+just tests     # run the unit tests
+just build     # compile the executable
+just bundle    # assemble .build/Only2FA.app
+just icon      # regenerate the app icon
+```
+
+Keychain trust is tied to the app's code signature. Without a stable identity,
+macOS may ask for access after each rebuild. Create the local self-signed
+code-signing identity once:
+
+```sh
+just cert
+```
+
+`just bundle` then signs with `Only2FA Dev`, so Keychain trust survives
+rebuilds. Without it, the bundle falls back to ad-hoc signing.
+
+## Data
+
+- Metadata: `~/Library/Application Support/Only2FA/accounts.json`
+- Secrets: one generic-password item in the login Keychain
+  (`service=net.cattlecloud.only2fa`, `account=vault`)
+
+```sh
+just reset           # remove local metadata
+just keychain-reset  # remove the Keychain vault (prompts for access)
+just reveal          # open the data folder in Finder
+```
+
+## License
+
+AGPL-3.0. See [LICENSE](LICENSE).
+
+Made by [OnlyLogins](https://onlylogins.net).
