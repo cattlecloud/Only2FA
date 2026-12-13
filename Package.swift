@@ -1,7 +1,7 @@
 // Copyright (c) 2026 CattleCloud LLC
 // SPDX-License-Identifier: AGPL-3.0
 
-// swift-tools-version: 6.4
+// swift-tools-version: 6.2
 import PackageDescription
 
 let package = Package(
