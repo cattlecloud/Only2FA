@@ -19,7 +19,7 @@ struct AddAccountView: View {
                     .font(.system(size: 17, weight: .bold))
                     .foregroundStyle(Theme.text)
 
-                Text("Paste a Base32 secret (or otpauth://)")
+                Text("Paste a Base32 secret (or otpauth://). It will sync through iCloud Keychain.")
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.textMuted)
             }

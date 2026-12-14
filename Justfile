@@ -215,6 +215,10 @@ artifact version build="0": (stage version build)
         <string>${team}</string>
         <key>com.apple.security.app-sandbox</key>
         <true/>
+        <key>keychain-access-groups</key>
+        <array>
+            <string>${team}.net.cattlecloud.only2fa</string>
+        </array>
     </dict>
     </plist>
     EOF
@@ -242,19 +246,8 @@ tests:
 clean:
     rm -rf .build dist
 
-# delete local account metadata and keychain
+# remove legacy local metadata from before the Keychain-only store
 [group('data')]
 reset:
-    #!/bin/sh -eu
-    found=0
-    while security find-generic-password -s net.cattlecloud.only2fa >/dev/null 2>&1; do
-        security delete-generic-password -s net.cattlecloud.only2fa >/dev/null
-        found=1
-    done
-    if [ "$found" -eq 1 ]; then
-        echo "removed Only2FA keychain items"
-    else
-        echo "no Only2FA keychain items"
-    fi
     rm -rf "$HOME/Library/Application Support/Only2FA"
-    echo "removed Only2FA account metadata"
+    echo "removed legacy Only2FA account metadata"

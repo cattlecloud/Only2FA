@@ -15,6 +15,16 @@ struct Only2FAApp: App {
     var body: some Scene {
         WindowGroup("Only2FA") {
             ContentView(store: store, model: model)
+                .onAppear {
+                    store.startRefreshing()
+                    store.refresh()
+                }
+                .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                    store.refresh()
+                }
+                .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didWakeNotification)) { _ in
+                    store.refresh()
+                }
                 .preferredColorScheme(.dark)
                 .background(WindowConfigurator().frame(width: 0, height: 0))
                 .containerBackground(for: .window) {

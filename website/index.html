@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Only2FA: A small, native macOS two-factor authenticator</title>
-  <meta name="description" content="Only2FA turns your Mac into a 2FA authenticator device. No ads, no telemetry, no nonsense.">
+  <meta name="description" content="Only2FA turns your Mac into a 2FA authenticator device. Accounts stay in your Apple Keychain and sync through iCloud Keychain. No ads, no telemetry, no nonsense.">
   <link rel="canonical" href="https://onlylogins.net/only2fa/">
   <meta name="theme-color" content="#16120c">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Only2FA authenticator codes. One macOS native app.">
-  <meta property="og:description" content="Paste a Base32 secret and get a live six-digit code. Secrets stay in your macOS Keychain.">
+  <meta property="og:description" content="Paste a Base32 secret and get a live six-digit code. Accounts stay in your Apple Keychain and sync through iCloud Keychain.">
   <meta property="og:url" content="https://onlylogins.net/only2fa/">
   <meta property="og:image" content="https://cattlecloudcdn.nyc3.cdn.digitaloceanspaces.com/onlylogins/basics/Only2FA-1.png">
   <meta property="og:image:alt" content="Only2FA showing one-time codes for three accounts">
@@ -46,7 +46,7 @@
 
     <section class="section" aria-labelledby="screenshots">
       <h2 id="screenshots">Convenience for 2FA codes</h2>
-      <p class="subhead">Keep your 2FA accounts on your macOS laptop or desktop.</p>
+      <p class="subhead">Keep your 2FA accounts on your Macs, in sync through iCloud Keychain.</p>
       <div class="shots">
         <figure>
           <img
@@ -70,9 +70,10 @@
       <p class="subhead">No ads, no trackers, no In-app purchases.</p>
       <div class="features">
         <article class="card">
-          <h3>Keychain security</h3>
-          <p>Your TOTP secrets live in the macOS Keychain. Account names and
-            settings stay local and secure.</p>
+          <h3>Keychain storage and sync</h3>
+          <p>Your accounts and TOTP secrets are stored in your Apple Keychain
+            and synced across your Macs by iCloud Keychain, end-to-end
+            encrypted by Apple. Only2FA has no server and never sees them.</p>
         </article>
         <article class="card">
           <h3>Paste tokens</h3>
@@ -97,7 +98,8 @@
       <ul class="subhead">
         <li>macOS 15+</li>
         <li>Apple silicon or Intel Mac</li>
-        <li>No account, subscription, or network connection required</li>
+        <li>iCloud Keychain enabled with the same Apple ID on each Mac you sync</li>
+        <li>No Only2FA account or subscription</li>
       </ul>
     </section>
   </main>
