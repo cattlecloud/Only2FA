@@ -28,11 +28,7 @@ struct Only2FAApp: App {
                 Button("About Only2FA") {
                     NSApp.orderFrontStandardAboutPanel(options: [
                         .applicationName: "Only2FA",
-                        .credits: NSAttributedString(
-                            string: "A small, native macOS two-factor authenticator.\n"
-                                + "BSD-3-Clause licensed. Source: github.com/cattlecloud/Only2FA",
-                            attributes: [.font: NSFont.systemFont(ofSize: 11)]
-                        )
+                        .credits: AppDelegate.aboutCredits
                     ])
                 }
             }
@@ -57,6 +53,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // Quit when the window is closed so `just run` returns to the shell.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         true
+    }
+
+    // Multi-line credits for the standard About panel, with the project and
+    // support URLs rendered as clickable links.
+    static var aboutCredits: NSAttributedString {
+        let text = "A native macOS two-factor authenticator.\n"
+            + "\n"
+            + "BSD-3-Clause licensed.\n"
+            + "\n"
+            + "onlylogins.net/only2fa"
+
+        let credits = NSMutableAttributedString(
+            string: text,
+            attributes: [
+                .font: NSFont.systemFont(ofSize: 11),
+                .foregroundColor: NSColor.secondaryLabelColor
+            ]
+        )
+
+        if let label = text.range(of: "onlylogins.net/only2fa"),
+           let url = URL(string: "https://onlylogins.net/only2fa") {
+            credits.addAttributes(
+                [.link: url, .foregroundColor: NSColor.linkColor],
+                range: NSRange(label, in: text)
+            )
+        }
+
+        return credits
     }
 
     // BSD-3-Clause requires the notice to accompany binary distributions.
