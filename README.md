@@ -31,25 +31,25 @@ Zero third-party dependencies.
 
 ## Build and run
 
-```sh
-just run       # build the .app bundle and launch it
-just tests     # run the unit tests
-just build     # compile the executable
-just bundle    # assemble .build/Only2FA.app
-just icon      # regenerate the app icon
-just init      # install local tools
-```
-
-Keychain trust is tied to the app's code signature. Without a stable identity,
-macOS may ask for access after each rebuild. Create the local self-signed
-code-signing identity once:
+Run once to create the local self-signed code-signing identity:
 
 ```sh
 just cert
 ```
 
-`just bundle` then signs with `Only2FA Dev`, so Keychain trust survives
-rebuilds. Without it, the bundle falls back to ad-hoc signing.
+Then build the app and launch it, or run the tests:
+
+```sh
+just run       # build the .app bundle and launch it
+just tests     # run the unit tests
+```
+
+Keychain trust is tied to the app's code signature. `just run` signs with
+`Only2FA Dev` when `just cert` has been run, so Keychain access survives
+rebuilds. Without it, the bundle falls back to ad-hoc signing and macOS may ask
+for access after each rebuild.
+
+To preview the website locally, see [website/README.md](website/README.md).
 
 ## Data
 
@@ -58,9 +58,7 @@ rebuilds. Without it, the bundle falls back to ad-hoc signing.
   (`service=net.cattlecloud.only2fa`, `account=vault`)
 
 ```sh
-just reset           # remove local metadata
-just keychain-reset  # remove the Keychain vault (prompts for access)
-just reveal          # open the data folder in Finder
+just reset           # remove local metadata and the Keychain vault (prompts for access)
 ```
 
 ## Releasing

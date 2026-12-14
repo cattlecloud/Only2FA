@@ -31,11 +31,13 @@ run: bundle
     open "{{app}}"
 
 # compile the executable (debug)
+[private]
 [group('build')]
 build:
     swift build
 
 # assemble and sign the .app bundle (debug)
+[private]
 [group('build')]
 bundle: build
     #!/bin/sh -eu
@@ -55,8 +57,8 @@ bundle: build
         echo "built {{app}} (ad-hoc; run 'just cert' for a stable identity)"
     fi
 
-# create the local self-signed code-signing identity (one time)
-[group('build')]
+# create self-signed code-signing identity
+[group('bootstrap')]
 cert:
     #!/usr/bin/env bash
     set -eu
@@ -100,7 +102,8 @@ cert:
     security find-identity -p codesigning | grep -F "$identity" || true
 
 # draw the app icon and convert the iconset to .icns
-[group('build')]
+[private]
+[group('bootstrap')]
 icon:
     #!/bin/sh -eu
     rm -rf ".build/Only2FA.iconset"
@@ -109,7 +112,7 @@ icon:
     echo "wrote packaging/Only2FA.icns"
 
 # install local development tools
-[group('build')]
+[group('bootstrap')]
 init:
     go install github.com/shoenig/just-files@v0.1.5
 
@@ -125,6 +128,7 @@ release:
     swift build -c release
 
 # build a universal, version-stamped app image (unsigned)
+[private]
 [group('deploy')]
 stage version build="0":
     #!/usr/bin/env bash
@@ -238,14 +242,9 @@ tests:
 clean:
     rm -rf .build dist
 
-# delete local account metadata
+# delete local account metadata and keychain
 [group('data')]
 reset:
-    rm -rf "$HOME/Library/Application Support/Only2FA"
-
-# delete every Only2FA keychain item, including secrets (prompts for access)
-[group('data')]
-keychain-reset:
     #!/bin/sh -eu
     found=0
     while security find-generic-password -s net.cattlecloud.only2fa >/dev/null 2>&1; do
@@ -257,8 +256,5 @@ keychain-reset:
     else
         echo "no Only2FA keychain items"
     fi
-
-# open the data folder in Finder
-[group('data')]
-reveal:
-    open "$HOME/Library/Application Support/Only2FA"
+    rm -rf "$HOME/Library/Application Support/Only2FA"
+    echo "removed Only2FA account metadata"
