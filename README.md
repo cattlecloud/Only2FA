@@ -27,6 +27,7 @@ Zero third-party dependencies.
 - macOS 15 or newer
 - Swift 6.4 toolchain (Command Line Tools are sufficient)
 - [just](https://github.com/casey/just) Command Runner
+- Go (only for `just init`, used by the website preview)
 
 ## Build and run
 
@@ -36,6 +37,7 @@ just tests     # run the unit tests
 just build     # compile the executable
 just bundle    # assemble .build/Only2FA.app
 just icon      # regenerate the app icon
+just init      # install local tools
 ```
 
 Keychain trust is tied to the app's code signature. Without a stable identity,
@@ -76,8 +78,14 @@ Local staging without signing:
 just stage 1.0.0
 ```
 
+## Open Source
+
+The `Only2FA` application is brought to you by [CattleCloud LLC](https://cattlecloud.net)
+as part of the [OnlyLogins](https://onlylogins.net) project. The continuing
+development and availability of these open source projects is made possible by
+community member contributions from people like you.
+
 ## License
 
 BSD-3-Clause. See [LICENSE](LICENSE).
 
-Made by [OnlyLogins](https://onlylogins.net).

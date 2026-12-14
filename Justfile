@@ -3,6 +3,9 @@
 
 set shell := ["bash", "-u", "-c"]
 
+# export environment variables
+export GOBIN := `echo $PWD/.bin`
+
 app := ".build/Only2FA.app"
 
 # code signing identity; create once with `just cert`
@@ -10,7 +13,12 @@ identity := env("CODESIGN_IDENTITY", "Only2FA Dev")
 
 # Swift Testing's macro plugin lives beside the toolchain; CLT does not put it
 # on the default search path the way Xcode does, so point the compiler at it.
-export swift_plugins := `d=$(dirname "$(xcrun --find swift)")/../lib/swift/host; if [ -d "$d/plugins/testing" ]; then (cd "$d/plugins/testing" && pwd -P); else (cd "$d/plugins" && pwd -P); fi`
+export swift_plugins := `d=$(dirname "$(xcrun --find swift)")/../lib/swift/host; \
+    if [ -d "$d/plugins/testing" ]; then \
+        (cd "$d/plugins/testing" && pwd -P); \
+    else \
+        (cd "$d/plugins" && pwd -P); \
+    fi`
 
 # print available commands
 [private]
@@ -100,11 +108,16 @@ icon:
     iconutil -c icns ".build/Only2FA.iconset" -o "packaging/Only2FA.icns"
     echo "wrote packaging/Only2FA.icns"
 
+# install local development tools
+[group('build')]
+init:
+    go install github.com/shoenig/just-files@v0.1.5
+
 # preview the static website
 [group('web')]
 site port="8000":
     @echo "open http://localhost:{{ port }}/only2fa/"
-    PORT={{ port }} just-files "/only2fa/:{{ justfile_directory() }}/website"
+    PORT={{ port }} $GOBIN/just-files "/only2fa/:{{ justfile_directory() }}/website"
 
 # compile the executable (release)
 [group('build')]
