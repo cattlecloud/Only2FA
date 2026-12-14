@@ -32,9 +32,10 @@
 
       <h2>Add an account</h2>
       <ul>
-        <li>Copy the Base32 secret from the service you are securing.</li>
+        <li>Copy the setup key from the service you are securing. Services
+          sometimes call it a secret key. Some provide a setup link instead.</li>
         <li>In Only2FA, press <code>⌘N</code> or click the <strong>+</strong> button.</li>
-        <li>Paste the secret. An <code>otpauth://</code> URL also works.</li>
+        <li>Paste the setup key or setup link.</li>
         <li>Fill in the issuer (for example, Gmail) and, optionally, the account name.</li>
         <li>Click <strong>Add</strong>.</li>
       </ul>
@@ -42,13 +43,13 @@
       <h2>Frequently asked questions</h2>
 
       <details>
-        <summary>Where are my secrets stored?</summary>
+        <summary>Where are my accounts and setup keys stored?</summary>
         <p>
-          Your accounts and TOTP secrets are stored in your Apple Keychain.
+          Your accounts and setup keys are stored in your Apple Keychain.
           Only2FA uses synchronizable Keychain items so iCloud Keychain can
           sync them across your Macs, end-to-end encrypted by Apple. There is
           no local metadata file and no Only2FA server; CattleCloud never
-          receives your accounts or secrets.
+          receives your accounts or setup keys.
         </p>
       </details>
 
@@ -77,9 +78,9 @@
         <summary>A code doesn't match the other service.</summary>
         <p>
           Check that the system clock on your Mac is set automatically, and that
-          the secret matches exactly. If the service uses a non-default
-          algorithm, digits, or period, add it with an <code>otpauth://</code>
-          URL so those settings are preserved.
+          the setup key matches exactly. If the service uses non-default
+          settings, add its setup link instead so those settings are
+          preserved.
         </p>
       </details>
 
@@ -111,7 +112,7 @@
           choose <strong>Delete Account</strong>. Confirm the deletion. The
           deletion is recorded in iCloud Keychain, so the account is removed
           from every Mac using that Apple ID. An offline Mac removes it when it
-          next syncs. Its secret is removed from the live Keychain copies; a
+          next syncs. Its setup key is removed from the live Keychain copies; a
           synced deletion marker prevents the account from coming back.
         </p>
       </details>

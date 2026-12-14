@@ -13,7 +13,7 @@ public enum AccountStoreError: LocalizedError, Sendable {
     public var errorDescription: String? {
         switch self {
         case .duplicateAccount:
-            return "That secret is already in your accounts."
+            return "That setup key is already in your accounts."
         case .vaultUnavailable:
             return "Only2FA couldn't read its iCloud Keychain vault. Make sure iCloud Keychain is enabled, then try again."
         case .accountUnavailable:

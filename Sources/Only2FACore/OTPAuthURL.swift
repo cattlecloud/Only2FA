@@ -20,17 +20,17 @@ public struct OTPAuthURL: Equatable, Sendable {
         public var errorDescription: String? {
             switch self {
             case .emptyInput:
-                return "Paste a Base32 secret."
+                return "Paste a setup key."
             case .malformedURL:
-                return "That URL couldn't be parsed."
+                return "That setup link couldn't be read."
             case .unsupportedScheme:
-                return "That doesn't look like a Base32 secret."
+                return "That doesn't look like a setup key or setup link."
             case .unsupportedType(let type):
                 return "Only TOTP accounts are supported, not \(type)."
             case .missingSecret:
-                return "The URL is missing a secret."
+                return "That setup link is missing its key."
             case .invalidSecret:
-                return "The secret isn't valid Base32."
+                return "That setup key isn't valid."
             case .invalidAlgorithm:
                 return "Only SHA-1, SHA-256, and SHA-512 are supported."
             case .invalidDigits:

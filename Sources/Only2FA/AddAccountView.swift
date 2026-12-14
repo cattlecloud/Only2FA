@@ -19,7 +19,7 @@ struct AddAccountView: View {
                     .font(.system(size: 17, weight: .bold))
                     .foregroundStyle(Theme.text)
 
-                Text("Paste a Base32 secret (or otpauth://). It will sync through iCloud Keychain.")
+                Text("Paste the setup key from the service. A setup link also works.")
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.textMuted)
             }
@@ -74,7 +74,7 @@ struct AddAccountView: View {
     private var inputField: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text("BASE32 SECRET")
+                Text("SETUP KEY")
                     .font(.system(size: 10, weight: .semibold))
                     .tracking(0.6)
                     .foregroundStyle(Theme.textMuted)

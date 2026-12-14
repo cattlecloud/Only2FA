@@ -6,9 +6,9 @@
 
 Only2FA is a free and open source macOS 2FA authenticator application.
 
-Manage any number of websites / issuers by pasting in a given base32 secret
-or `otpauth://` URL. Stores accounts in your Apple Keychain and syncs them
-across your Macs through iCloud Keychain.
+Manage any number of websites / issuers by pasting a setup key or setup link.
+Stores accounts in your Apple Keychain and syncs them across your Macs through
+iCloud Keychain.
 
 No Ads. No purchases. No telemetry.
 
@@ -18,7 +18,7 @@ Zero third-party dependencies.
 ## Features
 
 - Supports TOTP (RFC 6238) with SHA-1, SHA-256, and SHA-512, 6-8 digits
-- Create account by pasting a Base32 token; `otpauth://` URLs also work
+- Create account by pasting a setup key or setup link
 - Live updating codes with countdown ring
 - Click a row to copy the 6-8 digit code
 - Accounts and secrets stored in Apple Keychain and synced by iCloud Keychain

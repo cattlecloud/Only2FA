@@ -174,7 +174,7 @@ struct ContentView: View {
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(Theme.text)
 
-            Text("Press ⌘N, then paste the account's Base32 secret.")
+            Text("Press ⌘N, then paste a setup key or setup link.")
                 .font(.system(size: 12))
                 .foregroundStyle(Theme.textMuted)
                 .multilineTextAlignment(.center)

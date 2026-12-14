@@ -41,14 +41,14 @@
         <li>No account or sign-in.</li>
         <li>No analytics, advertising, or telemetry.</li>
         <li>No network requests from the app.</li>
-        <li>Accounts and secrets are stored in your Apple Keychain and synced across your Macs by iCloud Keychain.</li>
-        <li>CattleCloud operates no sync service and never receives your accounts or secrets.</li>
+        <li>Accounts and setup keys are stored in your Apple Keychain and synced across your Macs by iCloud Keychain.</li>
+        <li>CattleCloud operates no sync service and never receives your accounts or setup keys.</li>
       </ul>
 
       <h2>What Only2FA stores</h2>
       <p>
-        <strong>Accounts and TOTP secrets.</strong> The issuer, account name,
-        algorithm, digits, period, creation date, and Base32 secret are stored
+        <strong>Accounts and setup keys.</strong> The issuer, account name,
+        algorithm, digits, period, creation date, and setup key are stored
         together as synchronizable items in your Apple Keychain. When iCloud
         Keychain is enabled, macOS syncs those items across Macs signed in to
         the same Apple ID. Apple encrypts iCloud Keychain data end to end.
@@ -60,8 +60,8 @@
       </p>
       <p>
         <strong>Clipboard.</strong> When you open the Add Account sheet, the app
-        may read the clipboard to prefill a Base32 secret or
-        <code>otpauth://</code> URL. Copying a code writes it to the clipboard.
+        may read the clipboard to prefill a setup key or setup link. Copying a
+        code writes it to the clipboard.
         Clipboard contents are processed locally and are neither stored nor
         transmitted.
       </p>
@@ -100,7 +100,7 @@
       <p>
         Accounts remain in your Apple Keychain until you delete them. Deleting
         an account in Only2FA adds a synced deletion marker so other Macs
-        remove it too, and requests removal of its secret. Deletion markers and
+        remove it too, and requests removal of its setup key. Deletion markers and
         the remaining account history are cleaned up after 30 days.
       </p>
       <p>
