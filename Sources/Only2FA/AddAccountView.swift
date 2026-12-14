@@ -59,7 +59,7 @@ struct AddAccountView: View {
         }
         .padding(20)
         .frame(width: 460)
-        .background(Theme.background)
+        .presentationBackground(.ultraThinMaterial)
         .onAppear {
             form.prefillFromClipboard()
             // The sheet needs a beat to become the key window before focus
@@ -97,10 +97,17 @@ struct AddAccountView: View {
             .foregroundStyle(Theme.text)
             .lineLimit(1...3)
             .padding(10)
-            .background(Theme.input, in: RoundedRectangle(cornerRadius: 6))
+            .background(Theme.input, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 6)
-                    .stroke(inputFocused ? Theme.primary : Theme.border, lineWidth: inputFocused ? 1.5 : 1)
+                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    .strokeBorder(
+                        inputFocused ? Theme.primary : Theme.border,
+                        lineWidth: inputFocused ? 1.5 : 1
+                    )
+                    .shadow(
+                        color: inputFocused ? Theme.primary.opacity(0.25) : .clear,
+                        radius: 6
+                    )
                     .allowsHitTesting(false)
             }
             .focused($inputFocused)
@@ -153,10 +160,10 @@ private struct LabeledField: View {
                 .foregroundStyle(Theme.text)
                 .padding(.horizontal, 10)
                 .frame(height: 30)
-                .background(Theme.input, in: RoundedRectangle(cornerRadius: 6))
+                .background(Theme.input, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
                 .overlay {
-                    RoundedRectangle(cornerRadius: 6)
-                        .stroke(Theme.border, lineWidth: 1)
+                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        .strokeBorder(Theme.border, lineWidth: 1)
                         .allowsHitTesting(false)
                 }
         }

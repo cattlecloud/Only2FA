@@ -16,6 +16,10 @@ struct Only2FAApp: App {
         WindowGroup("Only2FA") {
             ContentView(store: store, model: model)
                 .preferredColorScheme(.dark)
+                .background(WindowConfigurator().frame(width: 0, height: 0))
+                .containerBackground(for: .window) {
+                    WindowGlassBackground()
+                }
         }
         .defaultSize(width: 480, height: 560)
         .windowResizability(.contentMinSize)

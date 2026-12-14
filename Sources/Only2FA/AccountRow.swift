@@ -14,6 +14,8 @@ struct AccountRow: View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             content(at: context.date)
         }
+        .glassCard(cornerRadius: 11, isHovered: isHovering)
+        .animation(.easeOut(duration: 0.15), value: isHovering)
         .contextMenu {
             Button("Copy Code") { copyCode() }
             Divider()
@@ -55,6 +57,7 @@ struct AccountRow: View {
                 .font(.system(size: 21, weight: .semibold, design: .monospaced))
                 .foregroundStyle(Theme.primary)
                 .monospacedDigit()
+                .shadow(color: Theme.glow, radius: 7)
 
             ring(progress: progress, remaining: remaining)
 
@@ -65,6 +68,9 @@ struct AccountRow: View {
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(copied ? Theme.success : Theme.textMuted)
                     .frame(width: 22, height: 22)
+                    .background {
+                        Circle().fill(isHovering ? Theme.hoverFill : Color.clear)
+                    }
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -75,6 +81,9 @@ struct AccountRow: View {
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(Theme.textMuted)
                     .frame(width: 22, height: 22)
+                    .background {
+                        Circle().fill(isHovering ? Theme.hoverFill : Color.clear)
+                    }
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -82,10 +91,9 @@ struct AccountRow: View {
             .opacity(isHovering ? 1 : 0)
             .allowsHitTesting(isHovering)
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 14)
         .frame(height: 64)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(isHovering ? Theme.surfaceRaised : Theme.surface)
         .contentShape(Rectangle())
         .onHover { hovering in
             if hovering {
