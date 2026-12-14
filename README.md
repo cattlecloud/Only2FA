@@ -1,6 +1,6 @@
 # Only2FA
 
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-a56612.svg?style=flat-square&labelColor=1f1a13)](LICENSE)
+[![License: BSD 3-Clause](https://img.shields.io/badge/License-BSD%203--Clause-a56612.svg?style=flat-square&labelColor=1f1a13)](LICENSE)
 [![Latest Tag](https://img.shields.io/github/v/tag/cattlecloud/Only2FA?style=flat-square&labelColor=1f1a13&color=a56612&label=Latest%20Tag)](https://github.com/cattlecloud/Only2FA/tags)
 [![Run CI Tests](https://img.shields.io/github/actions/workflow/status/cattlecloud/Only2FA/ci.yaml?style=flat-square&labelColor=1f1a13&label=Run%20CI%20Tests&logo=github&color=a56612)](https://github.com/cattlecloud/Only2FA/actions/workflows/ci.yaml)
 
@@ -78,6 +78,6 @@ just stage 1.0.0
 
 ## License
 
-AGPL-3.0. See [LICENSE](LICENSE).
+BSD-3-Clause. See [LICENSE](LICENSE).
 
 Made by [OnlyLogins](https://onlylogins.net).

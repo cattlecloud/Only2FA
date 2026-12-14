@@ -1,5 +1,5 @@
 // Copyright (c) 2026 CattleCloud LLC
-// SPDX-License-Identifier: AGPL-3.0
+// SPDX-License-Identifier: BSD-3-Clause
 
 import AppKit
 import Only2FACore
@@ -24,6 +24,22 @@ struct Only2FAApp: App {
                 Button("Add Account…") { model.beginAdd() }
                     .keyboardShortcut("n", modifiers: .command)
             }
+            CommandGroup(replacing: .appInfo) {
+                Button("About Only2FA") {
+                    NSApp.orderFrontStandardAboutPanel(options: [
+                        .applicationName: "Only2FA",
+                        .credits: NSAttributedString(
+                            string: "A small, native macOS two-factor authenticator.\n"
+                                + "BSD-3-Clause licensed. Source: github.com/cattlecloud/Only2FA",
+                            attributes: [.font: NSFont.systemFont(ofSize: 11)]
+                        )
+                    ])
+                }
+            }
+            CommandGroup(replacing: .help) {
+                Button("Only2FA License") { AppDelegate.openLicense() }
+                Link("Only2FA Website", destination: URL(string: "https://onlylogins.net/only2fa/")!)
+            }
         }
     }
 }
@@ -41,5 +57,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // Quit when the window is closed so `just run` returns to the shell.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         true
+    }
+
+    // BSD-3-Clause requires the notice to accompany binary distributions.
+    // Show the bundled copy when running from the .app; fall back to the
+    // repository when running unbundled via `swift run`.
+    static func openLicense() {
+        if let bundled = Bundle.main.url(forResource: "LICENSE", withExtension: nil) {
+            NSWorkspace.shared.open(bundled)
+        } else if let source = URL(string: "https://github.com/cattlecloud/Only2FA/blob/main/LICENSE") {
+            NSWorkspace.shared.open(source)
+        }
     }
 }

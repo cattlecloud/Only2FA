@@ -34,5 +34,7 @@
     <true/>
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.utilities</string>
+    <key>NSHumanReadableCopyright</key>
+    <string>Copyright © 2026 CattleCloud LLC. BSD-3-Clause.</string>
 </dict>
 </plist>
