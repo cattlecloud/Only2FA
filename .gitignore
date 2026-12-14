@@ -27,5 +27,8 @@ xcuserdata/
 # Staged release artifacts
 dist/
 
+# Locally installed tools
+.bin/
+
 # Generated app icon (rebuild with `just icon`)
 packaging/Only2FA.icns
