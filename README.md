@@ -6,8 +6,9 @@
 
 Only2FA is a free and open source macOS 2FA authenticator application.
 
-Manage any number of websites / issuers by pasting in a given base32 secret
-or `otpauth://` URL. Keeps secrets safe in your Apple Keychain.
+Manage any number of websites / issuers by pasting a setup key or setup link.
+Stores accounts in your Apple Keychain and syncs them across your Macs through
+iCloud Keychain.
 
 No Ads. No purchases. No telemetry.
 
@@ -17,48 +18,45 @@ Zero third-party dependencies.
 ## Features
 
 - Supports TOTP (RFC 6238) with SHA-1, SHA-256, and SHA-512, 6-8 digits
-- Create account by pasting a Base32 token; `otpauth://` URLs also work
+- Create account by pasting a setup key or setup link
 - Live updating codes with countdown ring
 - Click a row to copy the 6-8 digit code
-- Secrets stored in your Apple login Keychain
+- Accounts and secrets stored in Apple Keychain and synced by iCloud Keychain
+- Append-only account records and 30-day tombstones make offline syncing safe
 
 ## Requirements
 
 - macOS 15 or newer
+- iCloud Keychain enabled with the same Apple ID on each Mac you sync
 - Swift 6.4 toolchain (Command Line Tools are sufficient)
 - [just](https://github.com/casey/just) Command Runner
 - Go (only for `just init`, used by the website preview)
 
 ## Build and run
 
-Run once to create the local self-signed code-signing identity:
+Debug builds use an in-memory vault so they can run without Apple's restricted
+keychain-sharing entitlement. Data added locally disappears when the app
+quits. Release builds always use the synchronizable iCloud Keychain store and
+are signed with the distribution entitlement during `just artifact`.
 
 ```sh
-just cert
-```
-
-Then build the app and launch it, or run the tests:
-
-```sh
-just run       # build the .app bundle and launch it
+just run       # build and launch a local debug build
 just tests     # run the unit tests
 ```
-
-Keychain trust is tied to the app's code signature. `just run` signs with
-`Only2FA Dev` when `just cert` has been run, so Keychain access survives
-rebuilds. Without it, the bundle falls back to ad-hoc signing and macOS may ask
-for access after each rebuild.
 
 To preview the website locally, see [website/README.md](website/README.md).
 
 ## Data
 
-- Metadata: `~/Library/Application Support/Only2FA/accounts.json`
-- Secrets: one generic-password item in the login Keychain
-  (`service=net.cattlecloud.only2fa`, `account=vault`)
+- Accounts and secrets: synchronizable generic-password items in Apple's
+  data-protection Keychain (`service=net.cattlecloud.only2fa`), synced by
+  iCloud Keychain.
+- There is no local metadata file.
+- Deletion writes a tombstone, removes the secret, and retires the deleted
+  account's records once the tombstone is more than 30 days old.
 
 ```sh
-just reset           # remove local metadata and the Keychain vault (prompts for access)
+just reset           # remove legacy local metadata from old development builds
 ```
 
 ## Releasing

@@ -7,173 +7,268 @@ import os
 
 public enum AccountStoreError: LocalizedError, Sendable {
     case duplicateAccount
-    case secretsUnavailable
+    case vaultUnavailable
+    case accountUnavailable
 
     public var errorDescription: String? {
         switch self {
         case .duplicateAccount:
-            return "That secret is already in your accounts."
-        case .secretsUnavailable:
-            return "Only2FA couldn't read its Keychain vault. Restart the app and allow access."
+            return "That setup key is already in your accounts."
+        case .vaultUnavailable:
+            return "Only2FA couldn't read its iCloud Keychain vault. Make sure iCloud Keychain is enabled, then try again."
+        case .accountUnavailable:
+            return "Only2FA couldn't find that account in the iCloud Keychain vault."
         }
     }
 }
 
-/// Owns the in-memory account list, the metadata file, and the Keychain vault.
+/// Projects the synchronizable Keychain log into the account list.
+///
+/// The Keychain holds the only copy of the data. This object keeps only an
+/// in-memory snapshot, re-read at launch, after local changes, when the app
+/// becomes active, and periodically while it runs.
 @MainActor
 @Observable
 public final class AccountStore {
-    /// One store per process: a second instance would mean a second Keychain
-    /// read (and a second authorization prompt) at launch.
-    public static let shared = AccountStore()
+    public static let shared: AccountStore = {
+        #if DEBUG
+        return AccountStore(backend: DebugInMemoryVaultBackend())
+        #else
+        return AccountStore()
+        #endif
+    }()
 
     private static let logger = Logger(subsystem: "net.cattlecloud.only2fa", category: "store")
+    private static let refreshInterval: Duration = .seconds(15)
 
     public private(set) var accounts: [Account] = []
     public var errorMessage: String?
 
-    private let fileURL: URL
-    private var secrets: [UUID: String] = [:]
-    private var secretsAvailable = true
+    private let backend: any VaultBackend
+    private let now: () -> Date
+    private var secretIDByAccount: [UUID: UUID] = [:]
+    private var hasLoaded = false
+    private var refreshTask: Task<Void, Never>?
 
-    public init(fileURL: URL = AccountStore.defaultFileURL) {
-        self.fileURL = fileURL
+    public init(
+        backend: any VaultBackend = KeychainVaultBackend(),
+        now: @escaping () -> Date = Date.init
+    ) {
+        self.backend = backend
+        self.now = now
         Self.logger.notice("store initialized")
-        load()
+        reload(reportErrors: true)
     }
 
+    // MARK: - Changes
+
     public func add(_ account: Account) throws {
-        guard secretsAvailable else { throw AccountStoreError.secretsUnavailable }
+        guard hasLoaded else { throw AccountStoreError.vaultUnavailable }
         guard !accounts.contains(where: { $0.secret == account.secret }) else {
             throw AccountStoreError.duplicateAccount
         }
 
-        let previousAccounts = accounts
-        let previousSecrets = secrets
-
-        accounts.append(account)
-        secrets[account.id] = account.secret
+        let secretID = UUID()
+        let record = VaultRecord.create(account: account, secretID: secretID)
+        let secret = VaultSecret(secret: account.secret)
 
         do {
-            try Keychain.saveSecrets(secrets)
+            let recordItem = try RawVaultItem(
+                key: VaultItemKey(kind: .record, id: record.id),
+                data: VaultCoding.encode(record)
+            )
+            let secretItem = try RawVaultItem(
+                key: VaultItemKey(kind: .secret, id: secretID),
+                data: VaultCoding.encode(secret)
+            )
+
+            // The create record is written first. If the secret write then
+            // fails, a tombstone suppresses the incomplete account so its
+            // create record cannot linger as an unexplained entry.
+            try backend.addItem(recordItem)
+            do {
+                try backend.addItem(secretItem)
+            } catch {
+                let tombstone = VaultRecord.tombstone(
+                    account: account,
+                    secretID: secretID,
+                    at: now()
+                )
+                if let item = try? RawVaultItem(
+                    key: VaultItemKey(kind: .record, id: tombstone.id),
+                    data: VaultCoding.encode(tombstone)
+                ) {
+                    try? backend.addItem(item)
+                }
+                _ = reload(reportErrors: false)
+                throw error
+            }
         } catch {
-            accounts = previousAccounts
-            secrets = previousSecrets
             throw error
         }
 
-        do {
-            try save()
-        } catch {
-            accounts = previousAccounts
-            secrets = previousSecrets
-            try? Keychain.saveSecrets(previousSecrets)
-            throw error
+        if !reload(reportErrors: false) {
+            // Both Keychain writes succeeded even if the follow-up read did
+            // not. Keep the UI consistent until the next refresh.
+            if !accounts.contains(where: { $0.id == account.id }) {
+                accounts.append(account)
+                accounts.sort(by: Self.accountOrder)
+                secretIDByAccount[account.id] = secretID
+            }
         }
     }
 
     public func delete(_ account: Account) throws {
-        guard secretsAvailable else { throw AccountStoreError.secretsUnavailable }
-
-        let previousAccounts = accounts
-        let previousSecrets = secrets
-
-        accounts.removeAll { $0.id == account.id }
-        secrets.removeValue(forKey: account.id)
-
-        do {
-            try save()
-            try Keychain.saveSecrets(secrets)
-        } catch {
-            accounts = previousAccounts
-            secrets = previousSecrets
-            try? save()
-            try? Keychain.saveSecrets(previousSecrets)
-            throw error
-        }
-    }
-
-    // MARK: - Storage
-
-    public nonisolated static var defaultFileURL: URL {
-        let support = FileManager.default
-            .urls(for: .applicationSupportDirectory, in: .userDomainMask)
-            .first ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support")
-        return support
-            .appending(path: "Only2FA", directoryHint: .isDirectory)
-            .appending(path: "accounts.json")
-    }
-
-    private func load() {
-        guard FileManager.default.fileExists(atPath: fileURL.path) else {
-            accounts = []
-            secrets = [:]
-            return
+        guard hasLoaded else { throw AccountStoreError.vaultUnavailable }
+        guard let secretID = secretIDByAccount[account.id] else {
+            throw AccountStoreError.accountUnavailable
         }
 
-        do {
-            let data = try Data(contentsOf: fileURL)
-            let decoder = JSONDecoder()
-            decoder.dateDecodingStrategy = .iso8601
-            let records = try decoder.decode([Account].self, from: data)
-
-            guard !records.isEmpty else {
-                accounts = []
-                secrets = [:]
-                return
-            }
-
-            // One Keychain read for the whole vault.
-            let stored = try Keychain.loadSecrets() ?? [:]
-
-            var kept: [Account] = []
-            for var record in records {
-                guard let secret = stored[record.id] else { continue }
-                record.secret = secret
-                kept.append(record)
-            }
-
-            secrets = stored
-            accounts = kept
-
-            let dropped = records.count - kept.count
-            if dropped > 0 {
-                // Persist the dropped metadata so the notice appears only once.
-                try? save()
-                errorMessage = dropped == 1
-                    ? "1 account could not be opened because secret storage changed. Re-add it with its Base32 secret."
-                    : "\(dropped) accounts could not be opened because secret storage changed. Re-add them with their Base32 secrets."
-            }
-
-            // Drop vault entries that no longer map to an account. This is
-            // memory-only: no Keychain write during launch.
-            let liveIDs = Set(kept.map(\.id))
-            let pruned = stored.filter { liveIDs.contains($0.key) }
-            if pruned.count != stored.count {
-                secrets = pruned
-                Self.logger.notice("pruned \(stored.count - pruned.count, privacy: .public) stale vault entries (not persisted)")
-            }
-        } catch {
-            accounts = []
-            secrets = [:]
-            secretsAvailable = false
-            errorMessage = "Could not load accounts: \(error.localizedDescription)"
-        }
-    }
-
-    private func save() throws {
-        let directory = fileURL.deletingLastPathComponent()
-        try FileManager.default.createDirectory(
-            at: directory,
-            withIntermediateDirectories: true,
-            attributes: [.posixPermissions: 0o700]
+        let tombstone = VaultRecord.tombstone(
+            account: account,
+            secretID: secretID,
+            at: now()
         )
 
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        encoder.dateEncodingStrategy = .iso8601
-        let data = try encoder.encode(accounts)
-        try data.write(to: fileURL, options: .atomic)
-        try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: fileURL.path)
+        // The tombstone is the deletion. It must be durable before the secret
+        // is touched, so a failed write leaves the account fully intact.
+        do {
+            let item = try RawVaultItem(
+                key: VaultItemKey(kind: .record, id: tombstone.id),
+                data: VaultCoding.encode(tombstone)
+            )
+            try backend.addItem(item)
+        } catch {
+            throw error
+        }
+
+        if !reload(reportErrors: false) {
+            accounts.removeAll { $0.id == account.id }
+            secretIDByAccount.removeValue(forKey: account.id)
+        }
+
+        // Cleanup is best-effort and idempotent. If it fails, the tombstone
+        // keeps the account hidden and a later refresh retries the delete.
+        do {
+            try backend.deleteItem(VaultItemKey(kind: .secret, id: secretID))
+        } catch {
+            Self.logger.error("secret cleanup failed; will retry")
+        }
+    }
+
+    // MARK: - Syncing
+
+    /// Re-reads iCloud Keychain. Automatic refreshes log failures instead of
+    /// showing an alert every interval; the existing list remains usable.
+    public func refresh() {
+        _ = reload(reportErrors: false)
+    }
+
+    /// Periodic reads stand in for a Keychain change notification, which
+    /// Apple does not provide for synchronizable items.
+    public func startRefreshing() {
+        guard refreshTask == nil else { return }
+        refreshTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: Self.refreshInterval)
+                guard let self, !Task.isCancelled else { return }
+                self.refresh()
+            }
+        }
+    }
+
+    // MARK: - Projection and maintenance
+
+    @discardableResult
+    private func reload(reportErrors: Bool) -> Bool {
+        do {
+            let items = try backend.listItems()
+            let vault = DecodedVault(items: items)
+            let projection = VaultProjection(vault, now: now())
+
+            performMaintenance(items: items, vault: vault, projection: projection)
+            apply(projection)
+            hasLoaded = true
+            if errorMessage != nil {
+                errorMessage = nil
+            }
+            return true
+        } catch {
+            Self.logger.error("vault reload failed: \(String(describing: error), privacy: .public)")
+            if reportErrors {
+                errorMessage = error.localizedDescription
+            }
+            return false
+        }
+    }
+
+    private func apply(_ projection: VaultProjection) {
+        accounts = projection.accounts
+        secretIDByAccount = projection.secretIDByAccount
+    }
+
+    /// Retires account histories whose tombstones are more than 30 days old.
+    /// Order matters: create records and secret items go first, and the
+    /// tombstones are removed only after those deletions succeed. If anything
+    /// fails, the tombstone stays and the whole operation is retried later.
+    private func performMaintenance(
+        items: [RawVaultItem],
+        vault: DecodedVault,
+        projection: VaultProjection
+    ) {
+        let present = Set(items.map(\.key))
+        let expiredSecretIDs = Set(projection.expiredAccounts.flatMap(\.secretIDs))
+
+        for history in projection.expiredAccounts {
+            var readyForTombstones = true
+
+            for recordID in history.createRecordIDs {
+                readyForTombstones = deleteIfPresent(
+                    VaultItemKey(kind: .record, id: recordID),
+                    present: present
+                ) && readyForTombstones
+            }
+            guard readyForTombstones else { continue }
+
+            for secretID in history.secretIDs {
+                readyForTombstones = deleteIfPresent(
+                    VaultItemKey(kind: .secret, id: secretID),
+                    present: present
+                ) && readyForTombstones
+            }
+            guard readyForTombstones else { continue }
+
+            for recordID in history.tombstoneRecordIDs {
+                _ = deleteIfPresent(
+                    VaultItemKey(kind: .record, id: recordID),
+                    present: present
+                )
+            }
+        }
+
+        // Secrets of more recently deleted accounts are removed immediately;
+        // only their create records and tombstones remain until they expire.
+        for secretID in projection.secretsToClean.subtracting(expiredSecretIDs) {
+            _ = deleteIfPresent(
+                VaultItemKey(kind: .secret, id: secretID),
+                present: present
+            )
+        }
+    }
+
+    private func deleteIfPresent(_ key: VaultItemKey, present: Set<VaultItemKey>) -> Bool {
+        guard present.contains(key) else { return true }
+        do {
+            try backend.deleteItem(key)
+            return true
+        } catch {
+            Self.logger.error("vault cleanup failed; tombstone retained")
+            return false
+        }
+    }
+
+    private static func accountOrder(_ lhs: Account, _ rhs: Account) -> Bool {
+        if lhs.createdAt != rhs.createdAt { return lhs.createdAt < rhs.createdAt }
+        return lhs.id.uuidString < rhs.id.uuidString
     }
 }

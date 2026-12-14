@@ -3,11 +3,12 @@
 
 import Foundation
 
-/// A single TOTP account.
+/// A single TOTP account as shown in the UI.
 ///
-/// The secret is held in memory for the UI but deliberately omitted from
-/// `CodingKeys` so it can never be written to the metadata file. Secrets
-/// live in the Keychain, keyed by `id`.
+/// This value is never persisted. The synced Keychain stores its non-secret
+/// details in a `VaultRecord` and its secret in a separate secret item. The
+/// secret is still deliberately omitted from `CodingKeys` as a safeguard
+/// against accidentally serializing a complete account.
 public struct Account: Identifiable, Codable, Hashable, Sendable {
     public enum Algorithm: String, Codable, Hashable, Sendable, CaseIterable {
         case sha1 = "SHA1"

@@ -6,7 +6,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Only2FA privacy policy</title>
-  <meta name="description" content="Only2FA collects no personal data. Secrets stay in your macOS Keychain and account metadata stays on your Mac.">
+  <meta name="description" content="Only2FA collects no personal data. Accounts are stored in your Apple Keychain and synced by iCloud Keychain; CattleCloud has no server.">
   <link rel="canonical" href="https://onlylogins.net/only2fa/privacy">
   <meta name="theme-color" content="#16120c">
   <link rel="icon" href="/only2fa/favicon.svg" type="image/svg+xml">
@@ -28,11 +28,12 @@
   <main class="wrap">
     <article class="prose">
       <h1>Privacy policy</h1>
-      <p class="meta">Effective date: December 13, 2026</p>
+      <p class="meta">Effective date: December 14, 2026</p>
 
       <p>
-        Only2FA is a local macOS application published by CattleCloud LLC.
-        It does not collect, transmit, or sell personal information.
+        Only2FA is a macOS application published by CattleCloud LLC. It does
+        not collect, receive, or sell personal information. Apple's iCloud
+        Keychain stores and syncs your accounts between your Macs.
       </p>
 
       <h2>The short version</h2>
@@ -40,25 +41,27 @@
         <li>No account or sign-in.</li>
         <li>No analytics, advertising, or telemetry.</li>
         <li>No network requests from the app.</li>
-        <li>Secrets stay in your macOS Keychain; account settings stay on your Mac.</li>
+        <li>Accounts and setup keys are stored in your Apple Keychain and synced across your Macs by iCloud Keychain.</li>
+        <li>CattleCloud operates no sync service and never receives your accounts or setup keys.</li>
       </ul>
 
       <h2>What Only2FA stores</h2>
       <p>
-        <strong>TOTP secrets.</strong> The Base32 secrets used to generate
-        one-time codes are stored as items in your macOS Keychain. Only2FA reads
-        them to compute codes on your Mac.
+        <strong>Accounts and setup keys.</strong> The issuer, account name,
+        algorithm, digits, period, creation date, and setup key are stored
+        together as synchronizable items in your Apple Keychain. When iCloud
+        Keychain is enabled, macOS syncs those items across Macs signed in to
+        the same Apple ID. Apple encrypts iCloud Keychain data end to end.
+        Only2FA reads the items to compute codes on your Mac.
       </p>
       <p>
-        <strong>Account settings.</strong> Issuer, account name, algorithm,
-        digits, period, and creation date are stored locally in
-        <code>~/Library/Application Support/Only2FA/accounts.json</code>. The
-        sandboxed App Store build keeps this file inside its app container.
+        Only2FA does not keep a separate local account metadata file. The
+        synchronizable Keychain is the only account store.
       </p>
       <p>
         <strong>Clipboard.</strong> When you open the Add Account sheet, the app
-        may read the clipboard to prefill a Base32 secret or
-        <code>otpauth://</code> URL. Copying a code writes it to the clipboard.
+        may read the clipboard to prefill a setup key or setup link. Copying a
+        code writes it to the clipboard.
         Clipboard contents are processed locally and are neither stored nor
         transmitted.
       </p>
@@ -74,21 +77,37 @@
         settings. That collection is handled by Apple, not by Only2FA.
       </p>
 
-      <h2>Network access</h2>
+      <h2>Network access and syncing</h2>
       <p>
         The app does not connect to the internet. If you click a link, such as
         onlylogins.net or GitHub, your browser opens it.
       </p>
+      <p>
+        Syncing is performed by macOS and iCloud Keychain, not by Only2FA.
+        Enabling iCloud Keychain allows Apple to transfer the encrypted
+        Keychain items between your devices as part of that service. CattleCloud
+        has no server that receives them.
+      </p>
 
       <h2>Data sharing</h2>
-      <p>We do not share data because we never receive it.</p>
+      <p>
+        We do not share data because we never receive it. Apple processes
+        iCloud Keychain data to provide iCloud Keychain, subject to your Apple
+        account settings and Apple's privacy policy.
+      </p>
 
       <h2>Retention and deletion</h2>
       <p>
-        Data stays on your Mac until you remove it. Deleting an account removes
-        its secret from the Keychain. Uninstalling removes the app; to wipe
-        everything, delete your accounts in the app and remove the Only2FA items
-        from Keychain Access.
+        Accounts remain in your Apple Keychain until you delete them. Deleting
+        an account in Only2FA adds a synced deletion marker so other Macs
+        remove it too, and requests removal of its setup key. Deletion markers and
+        the remaining account history are cleaned up after 30 days.
+      </p>
+      <p>
+        Uninstalling the app does not delete items already stored in iCloud
+        Keychain. Delete your accounts in Only2FA first and allow your Macs to
+        sync. Copies retained by Apple in iCloud backups or Keychain history
+        follow Apple's retention practices.
       </p>
 
       <h2>Children's privacy</h2>

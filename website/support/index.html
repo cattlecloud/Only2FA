@@ -32,9 +32,10 @@
 
       <h2>Add an account</h2>
       <ul>
-        <li>Copy the Base32 secret from the service you are securing.</li>
+        <li>Copy the setup key from the service you are securing. Services
+          sometimes call it a secret key. Some provide a setup link instead.</li>
         <li>In Only2FA, press <code>⌘N</code> or click the <strong>+</strong> button.</li>
-        <li>Paste the secret. An <code>otpauth://</code> URL also works.</li>
+        <li>Paste the setup key or setup link.</li>
         <li>Fill in the issuer (for example, Gmail) and, optionally, the account name.</li>
         <li>Click <strong>Add</strong>.</li>
       </ul>
@@ -42,21 +43,34 @@
       <h2>Frequently asked questions</h2>
 
       <details>
-        <summary>Where are my secrets stored?</summary>
+        <summary>Where are my accounts and setup keys stored?</summary>
         <p>
-          TOTP secrets are stored in your macOS Keychain. Issuer names and
-          settings are stored in a local metadata file. Nothing is sent to a
-          server.
+          Your accounts and setup keys are stored in your Apple Keychain.
+          Only2FA uses synchronizable Keychain items so iCloud Keychain can
+          sync them across your Macs, end-to-end encrypted by Apple. There is
+          no local metadata file and no Only2FA server; CattleCloud never
+          receives your accounts or setup keys.
         </p>
       </details>
 
       <details>
-        <summary>Why does macOS ask for my login keychain password?</summary>
+        <summary>How does syncing work?</summary>
         <p>
-          Only2FA reads its Keychain item to generate codes. If the login
-          keychain is locked, macOS asks you to unlock it. You may also see a
-          prompt asking whether Only2FA may access the item; choose
-          <strong>Always Allow</strong>. Only2FA never sees your password.
+          Enable iCloud Keychain and sign in to the same Apple ID on each Mac.
+          Changes appear on the other Mac after iCloud Keychain delivers them;
+          Only2FA checks for updates while it is running and when it becomes
+          active. Syncing is Mac to Mac. The app itself makes no network
+          requests.
+        </p>
+      </details>
+
+      <details>
+        <summary>Why does macOS ask for my keychain password?</summary>
+        <p>
+          Only2FA reads synchronizable items from Apple's data-protection
+          Keychain. macOS may ask you to unlock the Keychain after you log in.
+          Only2FA never sees your password. It does not use the older
+          item-specific <strong>Always Allow</strong> prompts.
         </p>
       </details>
 
@@ -64,16 +78,30 @@
         <summary>A code doesn't match the other service.</summary>
         <p>
           Check that the system clock on your Mac is set automatically, and that
-          the secret matches exactly. If the service uses a non-default
-          algorithm, digits, or period, add it with an <code>otpauth://</code>
-          URL so those settings are preserved.
+          the setup key matches exactly. If the service uses non-default
+          settings, add its setup link instead so those settings are
+          preserved.
         </p>
       </details>
 
       <details>
         <summary>Does Only2FA need an internet connection?</summary>
         <p>
-          No. Codes are computed locally. The app makes no network requests.
+          Codes are computed locally and the app makes no network requests. You
+          can use it offline. iCloud Keychain needs a connection to deliver
+          account changes to your other Macs, which happens in the background
+          through macOS.
+        </p>
+      </details>
+
+      <details>
+        <summary>An account hasn't appeared on my other Mac.</summary>
+        <p>
+          Check that iCloud Keychain is enabled and both Macs are signed in to
+          the same Apple ID. Keep Only2FA open on the other Mac or bring it to
+          the front, and allow some time for iCloud Keychain to deliver the
+          change. A Mac that was offline receives new accounts and deletions
+          when it reconnects.
         </p>
       </details>
 
@@ -81,19 +109,22 @@
         <summary>How do I delete an account?</summary>
         <p>
           Hover over the account and click the trash icon, or right-click and
-          choose <strong>Delete Account</strong>. Confirm the deletion. Its
-          secret is removed from the Keychain.
+          choose <strong>Delete Account</strong>. Confirm the deletion. The
+          deletion is recorded in iCloud Keychain, so the account is removed
+          from every Mac using that Apple ID. An offline Mac removes it when it
+          next syncs. Its setup key is removed from the live Keychain copies; a
+          synced deletion marker prevents the account from coming back.
         </p>
       </details>
 
       <details>
         <summary>How do I remove all Only2FA data?</summary>
         <p>
-          Delete each account in the app. Then, if you want to remove the local
-          metadata file, delete
-          <code>~/Library/Application Support/Only2FA</code>. For the App Store
-          build, this folder is inside the app's sandbox container. Any
-          remaining Only2FA items can be removed from Keychain Access.
+          Delete each account in the app and let your Macs sync. Uninstalling
+          the app does not remove items already stored in iCloud Keychain.
+          Deletion markers and the remaining deleted-account history are
+          cleaned up after 30 days. Copies retained by Apple in iCloud backups
+          or Keychain history follow Apple's retention practices.
         </p>
       </details>
 

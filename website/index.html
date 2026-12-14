@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Only2FA: A small, native macOS two-factor authenticator</title>
-  <meta name="description" content="Only2FA turns your Mac into a 2FA authenticator device. No ads, no telemetry, no nonsense.">
+  <meta name="description" content="Only2FA turns your Mac into a 2FA authenticator device. Paste a setup key and get a code. Accounts sync through iCloud Keychain. No ads, no telemetry, no nonsense.">
   <link rel="canonical" href="https://onlylogins.net/only2fa/">
   <meta name="theme-color" content="#16120c">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Only2FA authenticator codes. One macOS native app.">
-  <meta property="og:description" content="Paste a Base32 secret and get a live six-digit code. Secrets stay in your macOS Keychain.">
+  <meta property="og:description" content="Paste a setup key and get a live six-digit code. Accounts stay in your Apple Keychain and sync through iCloud Keychain.">
   <meta property="og:url" content="https://onlylogins.net/only2fa/">
   <meta property="og:image" content="https://cattlecloudcdn.nyc3.cdn.digitaloceanspaces.com/onlylogins/basics/Only2FA-1.png">
   <meta property="og:image:alt" content="Only2FA showing one-time codes for three accounts">
@@ -35,7 +35,7 @@
       <h1>Two-factor codes.<br>One macOS native app.</h1>
       <p class="lede">
         Use your macOS laptop or desktop as a 2FA authenticator device.
-        <br/>Add accounts by pasting Base32 tokens or <code>otpauth://</code> addresses.
+        <br/>Add accounts with a setup key or setup link.
       </p>
       <div class="actions">
         <span class="pill">Available on the Mac App Store</span>
@@ -46,7 +46,7 @@
 
     <section class="section" aria-labelledby="screenshots">
       <h2 id="screenshots">Convenience for 2FA codes</h2>
-      <p class="subhead">Keep your 2FA accounts on your macOS laptop or desktop.</p>
+      <p class="subhead">Keep your 2FA accounts on your Macs, in sync through iCloud Keychain.</p>
       <div class="shots">
         <figure>
           <img
@@ -59,25 +59,26 @@
           <img
             src="https://cattlecloudcdn.nyc3.cdn.digitaloceanspaces.com/onlylogins/basics/Only2FA-2.png"
             width="986" height="804" loading="lazy"
-            alt="The Add Account sheet with a Base32 secret field and Issuer and Account fields">
-          <figcaption>Paste the base32 token. You're done.</figcaption>
+            alt="The Add Account sheet with a Setup Key field and Issuer and Account fields">
+          <figcaption>Paste the setup key. You're done.</figcaption>
         </figure>
       </div>
     </section>
 
     <section class="section" aria-labelledby="features">
       <h2 id="features">Absolutely no nonsense.</h2>
-      <p class="subhead">No ads, no trackers, no In-app purchases.</p>
+      <p class="subhead">No ads, no trackers, no in-app purchases.</p>
       <div class="features">
         <article class="card">
-          <h3>Keychain security</h3>
-          <p>Your TOTP secrets live in the macOS Keychain. Account names and
-            settings stay local and secure.</p>
+          <h3>Keychain storage and sync</h3>
+          <p>Your accounts and TOTP secrets are stored and synced in your
+            iCloud Keychain.
+          </p>
         </article>
         <article class="card">
-          <h3>Paste tokens</h3>
-          <p>Add an account with a Base32 token or an <code>otpauth://</code>
-            URL. No permissions required.</p>
+          <h3>Paste setup keys</h3>
+          <p>Add an account with a setup key or setup link. No permissions
+            required.</p>
         </article>
         <article class="card">
           <h3>Native by design</h3>
@@ -86,8 +87,8 @@
         </article>
         <article class="card">
           <h3>Free and open source</h3>
-          <p>No ads, no purchases, no telemetry. The source and the whole
-            release pipeline are public under BSD-3-Clause.</p>
+          <p>No ads, no purchases, no telemetry. The source code is available
+          under the BSD license.</p>
         </article>
       </div>
     </section>
@@ -97,7 +98,8 @@
       <ul class="subhead">
         <li>macOS 15+</li>
         <li>Apple silicon or Intel Mac</li>
-        <li>No account, subscription, or network connection required</li>
+        <li>iCloud Keychain syncs your data</li>
+        <li>No Only2FA account or subscription</li>
       </ul>
     </section>
   </main>

@@ -58,7 +58,7 @@ struct ContentView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: { account in
-            Text("This removes \(account.title) and its secret from the Keychain. It can't be undone.")
+            Text("This removes \(account.title) from every Mac signed in to this iCloud Keychain. It can't be undone.")
         }
     }
 
@@ -174,8 +174,14 @@ struct ContentView: View {
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(Theme.text)
 
-            Text("Press ⌘N, then paste the account's Base32 secret.")
+            Text("Press ⌘N, then paste a setup key or setup link.")
                 .font(.system(size: 12))
+                .foregroundStyle(Theme.textMuted)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Text("Accounts sync between your Macs through iCloud Keychain.")
+                .font(.system(size: 11))
                 .foregroundStyle(Theme.textMuted)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
