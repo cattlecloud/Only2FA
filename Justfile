@@ -99,6 +99,12 @@ icon:
     iconutil -c icns ".build/Only2FA.iconset" -o "packaging/Only2FA.icns"
     echo "wrote packaging/Only2FA.icns"
 
+# preview the static website
+[group('web')]
+site port="8000":
+    @echo "open http://localhost:{{ port }}/only2fa/"
+    PORT={{ port }} just-files "/only2fa/:{{ justfile_directory() }}/website"
+
 # compile the executable (release)
 [group('build')]
 release:
