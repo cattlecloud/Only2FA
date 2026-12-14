@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Only2FA: A small, native macOS two-factor authenticator</title>
+  <meta name="description" content="Only2FA turns your Mac into a 2FA authenticator device. No ads, no telemetry, no nonsense.">
+  <link rel="canonical" href="https://onlylogins.net/only2fa/">
+  <meta name="theme-color" content="#16120c">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Only2FA authenticator codes. One macOS native app.">
+  <meta property="og:description" content="Paste a Base32 secret and get a live six-digit code. Secrets stay in your macOS Keychain.">
+  <meta property="og:url" content="https://onlylogins.net/only2fa/">
+  <meta property="og:image" content="https://cattlecloudcdn.nyc3.cdn.digitaloceanspaces.com/onlylogins/basics/Only2FA-1.png">
+  <meta property="og:image:alt" content="Only2FA showing one-time codes for three accounts">
+  <link rel="icon" href="/only2fa/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/only2fa/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/only2fa/"><span class="o">O</span>nly2FA</a>
+      <nav class="site-nav" aria-label="Site">
+        <a href="/only2fa/support/">Support</a>
+        <a href="/only2fa/privacy/">Privacy</a>
+        <a href="/only2fa/age-suitability/">Age suitability</a>
+        <a href="https://github.com/cattlecloud/Only2FA">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">2FA for macOS</p>
+      <h1>Two-factor codes.<br>One macOS native app.</h1>
+      <p class="lede">
+        Use your macOS laptop or desktop as a 2FA authenticator device.
+        <br/>Add accounts by pasting Base32 tokens or <code>otpauth://</code> addresses.
+      </p>
+      <div class="actions">
+        <span class="pill">Available on the Mac App Store</span>
+        <a class="button secondary" href="https://github.com/cattlecloud/Only2FA">AGPL source</a>
+        <a class="button secondary" href="/only2fa/support/">Support</a>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="screenshots">
+      <h2 id="screenshots">Convenience for 2FA codes</h2>
+      <p class="subhead">Keep your 2FA accounts on your macOS laptop or desktop.</p>
+      <div class="shots">
+        <figure>
+          <img
+            src="https://cattlecloudcdn.nyc3.cdn.digitaloceanspaces.com/onlylogins/basics/Only2FA-1.png"
+            width="986" height="804" loading="lazy"
+            alt="Only2FA account list showing OnlyLogins, GitHub, and AWS one-time codes with countdown rings">
+          <figcaption>Codes update in place.</figcaption>
+        </figure>
+        <figure>
+          <img
+            src="https://cattlecloudcdn.nyc3.cdn.digitaloceanspaces.com/onlylogins/basics/Only2FA-2.png"
+            width="986" height="804" loading="lazy"
+            alt="The Add Account sheet with a Base32 secret field and Issuer and Account fields">
+          <figcaption>Paste the base32 token. You're done.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="features">
+      <h2 id="features">Absolutely no nonsense.</h2>
+      <p class="subhead">No ads, no trackers, no In-app purchases.</p>
+      <div class="features">
+        <article class="card">
+          <h3>Keychain security</h3>
+          <p>Your TOTP secrets live in the macOS Keychain. Account names and
+            settings stay local and secure.</p>
+        </article>
+        <article class="card">
+          <h3>Paste tokens</h3>
+          <p>Add an account with a Base32 token or an <code>otpauth://</code>
+            URL. No permissions required.</p>
+        </article>
+        <article class="card">
+          <h3>Native by design</h3>
+          <p>SwiftUI, AppKit, and CryptoKit. A universal build for Apple silicon
+            and Intel. Zero dependencies.</p>
+        </article>
+        <article class="card">
+          <h3>Free and open source</h3>
+          <p>No ads, no purchases, no telemetry. The source and the whole
+            release pipeline are public under AGPL-3.0.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="requirements">
+      <h2 id="requirements">Requirements</h2>
+      <ul class="subhead">
+        <li>macOS 15+</li>
+        <li>Apple silicon or Intel Mac</li>
+        <li>No account, subscription, or network connection required</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <a href="https://onlylogins.net">OnlyLogins</a>
+      <a href="/only2fa/privacy/">Privacy</a>
+      <a href="/only2fa/support/">Support</a>
+      <a href="/only2fa/age-suitability/">Age suitability</a>
+      <a href="https://github.com/cattlecloud/Only2FA">GitHub</a>
+      <span class="copyright">© 2026 CattleCloud LLC</span>
+    </div>
+  </footer>
+</body>
+</html>

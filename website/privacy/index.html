@@ -1,0 +1,130 @@
+<!doctype html>
+<!-- Copyright (c) 2026 CattleCloud LLC -->
+<!-- SPDX-License-Identifier: AGPL-3.0 -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Only2FA privacy policy</title>
+  <meta name="description" content="Only2FA collects no personal data. Secrets stay in your macOS Keychain and account metadata stays on your Mac.">
+  <link rel="canonical" href="https://onlylogins.net/only2fa/privacy">
+  <meta name="theme-color" content="#16120c">
+  <link rel="icon" href="/only2fa/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/only2fa/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/only2fa/"><span class="o">O</span>nly2FA</a>
+      <nav class="site-nav" aria-label="Site">
+        <a href="/only2fa/support/">Support</a>
+        <a href="/only2fa/privacy/" aria-current="page">Privacy</a>
+        <a href="/only2fa/age-suitability/">Age suitability</a>
+        <a href="https://github.com/cattlecloud/Only2FA">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <article class="prose">
+      <h1>Privacy policy</h1>
+      <p class="meta">Effective date: December 13, 2026</p>
+
+      <p>
+        Only2FA is a local macOS application published by CattleCloud LLC.
+        It does not collect, transmit, or sell personal information.
+      </p>
+
+      <h2>The short version</h2>
+      <ul>
+        <li>No account or sign-in.</li>
+        <li>No analytics, advertising, or telemetry.</li>
+        <li>No network requests from the app.</li>
+        <li>Secrets stay in your macOS Keychain; account settings stay on your Mac.</li>
+      </ul>
+
+      <h2>What Only2FA stores</h2>
+      <p>
+        <strong>TOTP secrets.</strong> The Base32 secrets used to generate
+        one-time codes are stored as items in your macOS Keychain. Only2FA reads
+        them to compute codes on your Mac.
+      </p>
+      <p>
+        <strong>Account settings.</strong> Issuer, account name, algorithm,
+        digits, period, and creation date are stored locally in
+        <code>~/Library/Application Support/Only2FA/accounts.json</code>. The
+        sandboxed App Store build keeps this file inside its app container.
+      </p>
+      <p>
+        <strong>Clipboard.</strong> When you open the Add Account sheet, the app
+        may read the clipboard to prefill a Base32 secret or
+        <code>otpauth://</code> URL. Copying a code writes it to the clipboard.
+        Clipboard contents are processed locally and are neither stored nor
+        transmitted.
+      </p>
+
+      <h2>What Only2FA does not collect</h2>
+      <p>
+        No names, email addresses, device identifiers, location, contacts,
+        usage history, diagnostics, or advertising data. The app contains no
+        analytics SDKs and no third-party frameworks.
+      </p>
+      <p>
+        Apple may collect crash reports and diagnostics according to your macOS
+        settings. That collection is handled by Apple, not by Only2FA.
+      </p>
+
+      <h2>Network access</h2>
+      <p>
+        The app does not connect to the internet. If you click a link, such as
+        onlylogins.net or GitHub, your browser opens it.
+      </p>
+
+      <h2>Data sharing</h2>
+      <p>We do not share data because we never receive it.</p>
+
+      <h2>Retention and deletion</h2>
+      <p>
+        Data stays on your Mac until you remove it. Deleting an account removes
+        its secret from the Keychain. Uninstalling removes the app; to wipe
+        everything, delete your accounts in the app and remove the Only2FA items
+        from Keychain Access.
+      </p>
+
+      <h2>Children's privacy</h2>
+      <p>
+        Only2FA is suitable for all ages and collects no personal information
+        from anyone, including children.
+      </p>
+
+      <h2>Changes to this policy</h2>
+      <p>
+        If this policy changes, the effective date above will be updated.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        Questions about privacy:
+        <a href="mailto:seth@cattlecloud.net">seth@cattlecloud.net</a>.
+      </p>
+
+      <p class="note">
+        The OnlyLogins website and service have their own
+        <a href="https://onlylogins.net/privacy">privacy policy</a>. This page
+        applies only to the Only2FA macOS application.
+      </p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <a href="https://onlylogins.net">OnlyLogins</a>
+      <a href="/only2fa/privacy/">Privacy</a>
+      <a href="/only2fa/support/">Support</a>
+      <a href="/only2fa/age-suitability/">Age suitability</a>
+      <a href="https://github.com/cattlecloud/Only2FA">GitHub</a>
+      <span class="copyright">© 2026 CattleCloud LLC</span>
+    </div>
+  </footer>
+</body>
+</html>

@@ -16,7 +16,7 @@ Zero third-party dependencies.
 
 ## Features
 
-- Supports TOTP (RFC 6238) with SHA-1, SHA-256, and SHA-512, 6–8 digits
+- Supports TOTP (RFC 6238) with SHA-1, SHA-256, and SHA-512, 6-8 digits
 - Create account by pasting a Base32 token; `otpauth://` URLs also work
 - Live updating codes with countdown ring
 - Click a row to copy the 6-8 digit code
@@ -24,7 +24,7 @@ Zero third-party dependencies.
 
 ## Requirements
 
-- macOS 27 or newer
+- macOS 15 or newer
 - Swift 6.4 toolchain (Command Line Tools are sufficient)
 - [just](https://github.com/casey/just) Command Runner
 
