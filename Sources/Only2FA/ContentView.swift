@@ -14,7 +14,7 @@ struct ContentView: View {
         let pendingDeletion = model.pendingDeletion
 
         return ZStack {
-            Theme.background.ignoresSafeArea()
+            Color.clear.ignoresSafeArea()
 
             VStack(spacing: 0) {
                 header
@@ -77,39 +77,60 @@ struct ContentView: View {
 
             Spacer()
 
-            Button {
-                model.beginAdd()
-            } label: {
-                Image(systemName: "plus")
-                    .font(.system(size: 12, weight: .bold))
-                    .foregroundStyle(Theme.primaryInk)
-                    .frame(width: 26, height: 26)
-                    .background(Theme.primary, in: RoundedRectangle(cornerRadius: 6))
-            }
-            .buttonStyle(.plain)
-            .help("Add Account (⌘N)")
+            addButton
         }
         .padding(.horizontal, 16)
         .frame(height: 48)
-        .background(Theme.surface)
+        .glassChrome()
+    }
+
+    @ViewBuilder
+    private var addButton: some View {
+        let button = Button {
+            model.beginAdd()
+        } label: {
+            Image(systemName: "plus")
+                .font(.system(size: 12, weight: .bold))
+                .foregroundStyle(Theme.primaryInk)
+                .frame(width: 28, height: 28)
+        }
+        .buttonStyle(.plain)
+        .help("Add Account (⌘N)")
+
+        if #available(macOS 26.0, *) {
+            button.glassEffect(
+                .regular.tint(Theme.primary.opacity(0.9)).interactive(),
+                in: Circle()
+            )
+        } else {
+            button
+                .background {
+                    Circle().fill(Theme.brassGradient)
+                }
+                .overlay {
+                    Circle().strokeBorder(Color.white.opacity(0.28), lineWidth: 1)
+                }
+                .shadow(color: Theme.primary.opacity(0.25), radius: 6, y: 2)
+        }
     }
 
     private var rule: some View {
         Rectangle()
-            .fill(Theme.border)
+            .fill(Theme.hairline)
             .frame(height: 1)
     }
 
     private var accountList: some View {
         ScrollView {
-            LazyVStack(spacing: 0) {
-                ForEach(Array(store.accounts.enumerated()), id: \.element.id) { index, account in
-                    if index > 0 { rule }
+            LazyVStack(spacing: 8) {
+                ForEach(store.accounts) { account in
                     AccountRow(account: account, model: model) {
                         model.pendingDeletion = account
                     }
                 }
             }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 12)
         }
     }
 
@@ -131,7 +152,7 @@ struct ContentView: View {
         }
         .padding(.horizontal, 16)
         .frame(height: 34)
-        .background(Theme.surface)
+        .glassChrome()
     }
 
     private var emptyState: some View {
@@ -139,6 +160,14 @@ struct ContentView: View {
             Image(systemName: "key.fill")
                 .font(.system(size: 26))
                 .foregroundStyle(Theme.brandAccent)
+                .frame(width: 56, height: 56)
+                .background {
+                    Circle().fill(.ultraThinMaterial)
+                }
+                .overlay {
+                    Circle().strokeBorder(Theme.cardStroke, lineWidth: 1)
+                }
+                .shadow(color: Theme.shadow, radius: 10, y: 4)
                 .padding(.bottom, 4)
 
             Text("No accounts yet")
