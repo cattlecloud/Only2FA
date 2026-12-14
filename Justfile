@@ -1,5 +1,5 @@
 # Copyright (c) 2026 CattleCloud LLC
-# SPDX-License-Identifier: AGPL-3.0
+# SPDX-License-Identifier: BSD-3-Clause
 
 set shell := ["bash", "-u", "-c"]
 
@@ -37,6 +37,7 @@ bundle: build
     cp ".build/debug/Only2FA" "{{app}}/Contents/MacOS/Only2FA"
     cp "packaging/Info.plist" "{{app}}/Contents/Info.plist"
     cp "packaging/Only2FA.icns" "{{app}}/Contents/Resources/Only2FA.icns"
+    cp "LICENSE" "{{app}}/Contents/Resources/LICENSE"
 
     if security find-identity -p codesigning | grep -qF "\"{{identity}}\""; then
         codesign --force --sign "{{identity}}" --identifier net.cattlecloud.only2fa "{{app}}"
@@ -140,6 +141,7 @@ stage version build="0":
     cp packaging/Info.plist "dist/Only2FA.app/Contents/Info.plist"
     [ -f packaging/Only2FA.icns ] || just icon
     cp packaging/Only2FA.icns "dist/Only2FA.app/Contents/Resources/Only2FA.icns"
+    cp LICENSE "dist/Only2FA.app/Contents/Resources/LICENSE"
 
     plutil -replace CFBundleShortVersionString -string "$version" "dist/Only2FA.app/Contents/Info.plist"
     plutil -replace CFBundleVersion -string "$build" "dist/Only2FA.app/Contents/Info.plist"

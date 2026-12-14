@@ -1,5 +1,5 @@
 // Copyright (c) 2026 CattleCloud LLC
-// SPDX-License-Identifier: AGPL-3.0
+// SPDX-License-Identifier: BSD-3-Clause
 
 import AppKit
 import Combine
