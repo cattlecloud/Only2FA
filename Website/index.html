@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Only2FA: A small, native macOS two-factor authenticator</title>
-  <meta name="description" content="Only2FA turns your Mac into a 2FA authenticator device. Paste a setup key and get a code. Accounts sync through iCloud Keychain. No ads, no telemetry, no nonsense.">
+  <title>Only2FA: A small, native two-factor authenticator for macOS and Linux</title>
+  <meta name="description" content="Only2FA turns your Mac or Linux desktop into a 2FA authenticator device. Paste a setup key and get a code. Accounts stay in your platform keyring. No ads, no telemetry, no nonsense.">
   <link rel="canonical" href="https://onlylogins.net/only2fa/">
   <meta name="theme-color" content="#16120c">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Only2FA authenticator codes. One macOS native app.">
-  <meta property="og:description" content="Paste a setup key and get a live six-digit code. Accounts stay in your Apple Keychain and sync through iCloud Keychain.">
+  <meta property="og:title" content="Only2FA authenticator codes. Native on macOS and Linux.">
+  <meta property="og:description" content="Paste a setup key and get a live six-digit code. Accounts stay in your keyring — iCloud Keychain on macOS, the desktop keyring on Linux.">
   <meta property="og:url" content="https://onlylogins.net/only2fa/">
   <meta property="og:image" content="https://cattlecloudcdn.nyc3.cdn.digitaloceanspaces.com/onlylogins/basics/Only2FA-1.png">
   <meta property="og:image:alt" content="Only2FA showing one-time codes for three accounts">
@@ -31,14 +31,15 @@
 
   <main class="wrap">
     <section class="hero">
-      <p class="eyebrow">2FA for macOS</p>
-      <h1>Two-factor codes.<br>One macOS native app.</h1>
+      <p class="eyebrow">2FA for macOS and Linux</p>
+      <h1>Two-factor codes.<br>Native on Mac and Linux.</h1>
       <p class="lede">
-        Use your macOS laptop or desktop as a 2FA authenticator device.
+        Use your Mac or Linux desktop as a 2FA authenticator device.
         <br/>Add accounts with a setup key or setup link.
       </p>
       <div class="actions">
         <span class="pill">Available on the Mac App Store</span>
+        <a class="button secondary" href="https://github.com/cattlecloud/Only2FA/releases/latest">Linux package</a>
         <a class="button secondary" href="https://github.com/cattlecloud/Only2FA">Source on GitHub</a>
         <a class="button secondary" href="/only2fa/support/">Support</a>
       </div>
@@ -46,7 +47,7 @@
 
     <section class="section" aria-labelledby="screenshots">
       <h2 id="screenshots">Convenience for 2FA codes</h2>
-      <p class="subhead">Keep your 2FA accounts on your Macs, in sync through iCloud Keychain.</p>
+      <p class="subhead">Your accounts stay close at hand: synced across Macs by iCloud Keychain, kept in the desktop keyring on Linux.</p>
       <div class="shots">
         <figure>
           <img
@@ -63,6 +64,7 @@
           <figcaption>Paste the setup key. You're done.</figcaption>
         </figure>
       </div>
+      <p class="note">Screenshots show the macOS app; the Linux build shares the same layout.</p>
     </section>
 
     <section class="section" aria-labelledby="features">
@@ -70,10 +72,10 @@
       <p class="subhead">No ads, no trackers, no in-app purchases.</p>
       <div class="features">
         <article class="card">
-          <h3>Keychain storage and sync</h3>
-          <p>Your accounts and TOTP secrets are stored and synced in your
-            iCloud Keychain.
-          </p>
+          <h3>Keyring storage</h3>
+          <p>Accounts and secrets live in your platform keyring: Apple Keychain
+            on macOS, with iCloud Keychain sync between Macs; GNOME Keyring on
+            Linux, local to that machine.</p>
         </article>
         <article class="card">
           <h3>Paste setup keys</h3>
@@ -82,8 +84,8 @@
         </article>
         <article class="card">
           <h3>Native by design</h3>
-          <p>SwiftUI, AppKit, and CryptoKit. A universal build for Apple silicon
-            and Intel. Zero dependencies.</p>
+          <p>SwiftUI and CryptoKit on macOS; GTK 4, libadwaita, and OpenSSL on
+            Linux. No Electron, no embedded browser.</p>
         </article>
         <article class="card">
           <h3>Free and open source</h3>
@@ -96,10 +98,9 @@
     <section class="section" aria-labelledby="requirements">
       <h2 id="requirements">Requirements</h2>
       <ul class="subhead">
-        <li>macOS 15+</li>
-        <li>Apple silicon or Intel Mac</li>
-        <li>iCloud Keychain syncs your data</li>
-        <li>No Only2FA account or subscription</li>
+        <li>macOS 15+ on Apple silicon or Intel; iCloud Keychain for sync between Macs</li>
+        <li>Ubuntu 24.04 LTS+ or Debian 13+ with GTK 4, libadwaita, and GNOME Keyring</li>
+        <li>amd64 or arm64 for Debian package</li>
       </ul>
     </section>
   </main>

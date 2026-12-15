@@ -1,4 +1,4 @@
-# Only2FA website assets
+# Only2FA Website assets
 
 Static pages served by the reverse proxy under `https://onlylogins.net/only2fa/`.
 No build step.

@@ -6,7 +6,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Only2FA support</title>
-  <meta name="description" content="Help with Only2FA: adding accounts, Keychain prompts, codes that don't match, and removing your data.">
+  <meta name="description" content="Help with Only2FA: adding accounts, keyring prompts, codes that don't match, and removing your data.">
   <link rel="canonical" href="https://onlylogins.net/only2fa/support">
   <meta name="theme-color" content="#16120c">
   <link rel="icon" href="/only2fa/favicon.svg" type="image/svg+xml">
@@ -28,13 +28,14 @@
   <main class="wrap">
     <article class="prose">
       <h1>Support</h1>
-      <p class="meta">For Only2FA on macOS 15 or later.</p>
+      <p class="meta">For Only2FA on macOS 15+ and Ubuntu 24.04+ / Debian 13+.</p>
 
       <h2>Add an account</h2>
       <ul>
         <li>Copy the setup key from the service you are securing. Services
           sometimes call it a secret key. Some provide a setup link instead.</li>
-        <li>In Only2FA, press <code>⌘N</code> or click the <strong>+</strong> button.</li>
+        <li>In Only2FA, press <code>⌘N</code> on macOS or <code>Ctrl+N</code> on
+          Linux, or click the <strong>+</strong> button.</li>
         <li>Paste the setup key or setup link.</li>
         <li>Fill in the issuer (for example, Gmail) and, optionally, the account name.</li>
         <li>Click <strong>Add</strong>.</li>
@@ -45,42 +46,50 @@
       <details>
         <summary>Where are my accounts and setup keys stored?</summary>
         <p>
-          Your accounts and setup keys are stored in your Apple Keychain.
-          Only2FA uses synchronizable Keychain items so iCloud Keychain can
-          sync them across your Macs, end-to-end encrypted by Apple. There is
-          no local metadata file and no Only2FA server; CattleCloud never
-          receives your accounts or setup keys.
+          On macOS, your accounts and setup keys are stored in your Apple
+          Keychain. Only2FA uses synchronizable Keychain items so iCloud
+          Keychain can sync them across your Macs, end-to-end encrypted by
+          Apple. On Linux, each account is one item in the user's default Secret
+          Service collection, normally GNOME Keyring's login collection, and
+          stays on that computer. There is no local metadata file and no Only2FA
+          server; CattleCloud never receives your accounts or setup keys.
         </p>
       </details>
 
       <details>
         <summary>How does syncing work?</summary>
         <p>
-          Enable iCloud Keychain and sign in to the same Apple ID on each Mac.
-          Changes appear on the other Mac after iCloud Keychain delivers them;
-          Only2FA checks for updates while it is running and when it becomes
-          active. Syncing is Mac to Mac. The app itself makes no network
-          requests.
+          On macOS, enable iCloud Keychain and sign in to the same Apple ID on
+          each Mac. Changes appear on the other Mac after iCloud Keychain
+          delivers them; Only2FA checks for updates while it is running and
+          when it becomes active. Syncing is Mac to Mac. On Linux, accounts do
+          not sync between machines. The app itself makes no network requests.
         </p>
       </details>
 
       <details>
-        <summary>Why does macOS ask for my keychain password?</summary>
+        <summary>Why does my system ask for my keyring password?</summary>
         <p>
-          Only2FA reads synchronizable items from Apple's data-protection
-          Keychain. macOS may ask you to unlock the Keychain after you log in.
-          Only2FA never sees your password. It does not use the older
-          item-specific <strong>Always Allow</strong> prompts.
+          On macOS, Only2FA reads synchronizable items from Apple's
+          data-protection Keychain. macOS may ask you to unlock the Keychain
+          after you log in. Only2FA never sees your password. It does not use
+          the older item-specific <strong>Always Allow</strong> prompts.
+        </p>
+        <p>
+          On Linux, Only2FA reads from your Secret Service provider, normally
+          GNOME Keyring. If the keyring is unavailable or stays locked, the app
+          shows an error with a <strong>Try Again</strong> action. Unlock your
+          keyring and try again.
         </p>
       </details>
 
       <details>
         <summary>A code doesn't match the other service.</summary>
         <p>
-          Check that the system clock on your Mac is set automatically, and that
-          the setup key matches exactly. If the service uses non-default
-          settings, add its setup link instead so those settings are
-          preserved.
+          Check that the system clock on your computer is set automatically,
+          and that the setup key matches exactly. If the service uses
+          non-default settings, add its setup link instead so those settings
+          are preserved.
         </p>
       </details>
 
@@ -88,9 +97,9 @@
         <summary>Does Only2FA need an internet connection?</summary>
         <p>
           Codes are computed locally and the app makes no network requests. You
-          can use it offline. iCloud Keychain needs a connection to deliver
-          account changes to your other Macs, which happens in the background
-          through macOS.
+          can use it offline. On macOS, iCloud Keychain needs a connection to
+          deliver account changes to your other Macs, which happens in the
+          background through macOS.
         </p>
       </details>
 
@@ -101,7 +110,7 @@
           the same Apple ID. Keep Only2FA open on the other Mac or bring it to
           the front, and allow some time for iCloud Keychain to deliver the
           change. A Mac that was offline receives new accounts and deletions
-          when it reconnects.
+          when it reconnects. Linux accounts do not sync between machines.
         </p>
       </details>
 
@@ -109,22 +118,31 @@
         <summary>How do I delete an account?</summary>
         <p>
           Hover over the account and click the trash icon, or right-click and
-          choose <strong>Delete Account</strong>. Confirm the deletion. The
-          deletion is recorded in iCloud Keychain, so the account is removed
-          from every Mac using that Apple ID. An offline Mac removes it when it
-          next syncs. Its setup key is removed from the live Keychain copies; a
-          synced deletion marker prevents the account from coming back.
+          choose <strong>Delete Account</strong>. Confirm the deletion.
+        </p>
+        <p>
+          On macOS, the deletion is recorded in iCloud Keychain, so the account
+          is removed from every Mac using that Apple ID. An offline Mac removes
+          it when it next syncs. Its setup key is removed from the live Keychain
+          copies; a synced deletion marker prevents the account from coming
+          back. On Linux, the account's keyring item is removed from that
+          computer.
         </p>
       </details>
 
       <details>
         <summary>How do I remove all Only2FA data?</summary>
         <p>
-          Delete each account in the app and let your Macs sync. Uninstalling
-          the app does not remove items already stored in iCloud Keychain.
-          Deletion markers and the remaining deleted-account history are
-          cleaned up after 30 days. Copies retained by Apple in iCloud backups
-          or Keychain history follow Apple's retention practices.
+          On macOS, delete each account in the app and let your Macs sync.
+          Uninstalling the app does not remove items already stored in iCloud
+          Keychain. Deletion markers and the remaining deleted-account history
+          are cleaned up after 30 days. Copies retained by Apple in iCloud
+          backups or Keychain history follow Apple's retention practices.
+        </p>
+        <p>
+          On Linux, delete each account in the app, or remove the Only2FA items
+          with a keyring manager. Uninstalling the app does not remove items
+          already stored in your desktop keyring.
         </p>
       </details>
 

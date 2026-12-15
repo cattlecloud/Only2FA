@@ -6,7 +6,7 @@ on:
       - 'README.md'
       - 'Mac/README.md'
       - 'Linux/README.md'
-      - 'website/**'
+      - 'Website/**'
       - 'LICENSE'
   push:
     branches:
