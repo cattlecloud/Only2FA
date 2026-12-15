@@ -84,34 +84,14 @@ struct ContentView: View {
         .glassChrome()
     }
 
-    @ViewBuilder
     private var addButton: some View {
-        let button = Button {
+        Button {
             model.beginAdd()
         } label: {
             Image(systemName: "plus")
-                .font(.system(size: 12, weight: .bold))
-                .foregroundStyle(Theme.primaryInk)
-                .frame(width: 28, height: 28)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(CircleButtonStyle())
         .help("Add Account (⌘N)")
-
-        if #available(macOS 26.0, *) {
-            button.glassEffect(
-                .regular.tint(Theme.primary.opacity(0.9)).interactive(),
-                in: Circle()
-            )
-        } else {
-            button
-                .background {
-                    Circle().fill(Theme.brassGradient)
-                }
-                .overlay {
-                    Circle().strokeBorder(Color.white.opacity(0.28), lineWidth: 1)
-                }
-                .shadow(color: Theme.primary.opacity(0.25), radius: 6, y: 2)
-        }
     }
 
     private var rule: some View {
