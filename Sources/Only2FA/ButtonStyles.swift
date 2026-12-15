@@ -36,6 +36,37 @@ struct BrassButtonStyle: ButtonStyle {
     }
 }
 
+struct CircleButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        if #available(macOS 26.0, *) {
+            configuration.label
+                .font(.system(size: 12, weight: .bold))
+                .foregroundStyle(Theme.primaryInk)
+                .frame(width: 28, height: 28)
+                .contentShape(Circle())
+                .glassEffect(
+                    .regular.tint(Theme.primary.opacity(0.9)).interactive(),
+                    in: Circle()
+                )
+                .opacity(configuration.isPressed ? 0.82 : 1)
+        } else {
+            configuration.label
+                .font(.system(size: 12, weight: .bold))
+                .foregroundStyle(Theme.primaryInk)
+                .frame(width: 28, height: 28)
+                .contentShape(Circle())
+                .background {
+                    Circle().fill(Theme.brassGradient)
+                }
+                .overlay {
+                    Circle().strokeBorder(Color.white.opacity(0.28), lineWidth: 1)
+                }
+                .shadow(color: Theme.primary.opacity(0.25), radius: 6, y: 2)
+                .opacity(configuration.isPressed ? 0.82 : 1)
+        }
+    }
+}
+
 struct QuietButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         if #available(macOS 26.0, *) {
