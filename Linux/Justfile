@@ -35,6 +35,7 @@ deps:
         libgtest-dev
         desktop-file-utils
         appstream
+        dpkg-dev
     )
 
     if [ "$(id -u)" -eq 0 ]; then
@@ -98,7 +99,122 @@ check: test
         echo "appstreamcli not installed; skipping AppStream check"; \
     fi
 
+# build a Debian package
+[group('deploy')]
+deb version="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    umask 022
+
+    version="{{ version }}"
+    if [ -z "$version" ]; then
+        version="$(sed -n 's/^project(only2fa VERSION \([0-9][0-9.]*\).*/\1/p' "{{root}}/CMakeLists.txt")"
+    fi
+    version="${version#v}"
+    if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+        echo "version must look like 1.2.3 (got '$version')" >&2
+        exit 1
+    fi
+
+    for tool in dpkg-deb dpkg-shlibdeps; do
+        if ! command -v "$tool" >/dev/null 2>&1; then
+            echo "Missing $tool. Run 'just deps' first." >&2
+            exit 1
+        fi
+    done
+
+    if ! pkg-config --exists gtk4 libadwaita-1 libsecret-1 libcrypto; then
+        echo "Missing build dependencies. Run 'just deps' first." >&2
+        exit 1
+    fi
+
+    package_build_dir="{{build_dir}}/deb"
+    cmake -S "{{root}}" -B "$package_build_dir" -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DONLY2FA_BUILD_TESTS=OFF \
+        -DONLY2FA_VERSION="$version"
+    cmake --build "$package_build_dir" --target only2fa --parallel
+
+    tmp="$(mktemp -d)"
+    trap 'rm -rf "$tmp"' EXIT
+
+    pkgroot="$tmp/root"
+    cmake --install "$package_build_dir" --prefix "$pkgroot/usr" --strip
+
+    install -d "$pkgroot/usr/share/doc/only2fa"
+    install -m 0644 "{{root}}/packaging/copyright" "$pkgroot/usr/share/doc/only2fa/copyright"
+
+    arch="$(dpkg --print-architecture)"
+    installed_size="$(du -sk "$pkgroot" | awk '{print $1}')"
+
+    mkdir -p "$pkgroot/DEBIAN" "$tmp/shlibdeps/debian"
+    cat > "$tmp/shlibdeps/debian/control" <<'EOF'
+    Source: only2fa
+    Section: utils
+    Priority: optional
+
+    Package: only2fa
+    Architecture: any
+    EOF
+
+    depends="$(cd "$tmp/shlibdeps" && dpkg-shlibdeps -O "$pkgroot/usr/bin/only2fa" | sed -n 's/^shlibs:Depends=//p')"
+    if [ -z "$depends" ]; then
+        echo "failed to determine package dependencies" >&2
+        exit 1
+    fi
+
+    cat > "$pkgroot/DEBIAN/control" <<EOF
+    Package: only2fa
+    Version: $version
+    Architecture: $arch
+    Maintainer: CattleCloud LLC <seth@cattlecloud.net>
+    Installed-Size: $installed_size
+    Depends: $depends
+    Section: utils
+    Priority: optional
+    Homepage: https://onlylogins.net/only2fa/
+    Description: native two-factor authenticator for GTK desktops
+     Only2FA is a free and open source TOTP authenticator that stores every
+     account in the system keyring.
+     .
+     It supports Base32 setup keys and otpauth:// links, SHA-1, SHA-256, and
+     SHA-512, and 6 to 8 digits.
+    EOF
+
+    cat > "$pkgroot/DEBIAN/postinst" <<'EOF'
+    #!/bin/sh
+    set -e
+    if command -v update-desktop-database >/dev/null 2>&1; then
+        update-desktop-database -q /usr/share/applications || true
+    fi
+    if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+        gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor || true
+    fi
+    exit 0
+    EOF
+
+    cat > "$pkgroot/DEBIAN/postrm" <<'EOF'
+    #!/bin/sh
+    set -e
+    if command -v update-desktop-database >/dev/null 2>&1; then
+        update-desktop-database -q /usr/share/applications || true
+    fi
+    if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+        gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor || true
+    fi
+    exit 0
+    EOF
+
+    chmod 0755 "$pkgroot/DEBIAN/postinst" "$pkgroot/DEBIAN/postrm"
+
+    dist_dir="{{root}}/dist"
+    mkdir -p "$dist_dir"
+    deb_name="only2fa_${version}_${arch}.deb"
+    dpkg-deb --root-owner-group --build "$pkgroot" "$dist_dir/$deb_name"
+    (cd "$dist_dir" && sha256sum "$deb_name" > "$deb_name.sha256")
+    echo "created $dist_dir/$deb_name"
+
 # remove build output
 [group('build')]
 clean:
-    rm -rf "{{build_dir}}"
+    rm -rf "{{build_dir}}" "{{root}}/dist"

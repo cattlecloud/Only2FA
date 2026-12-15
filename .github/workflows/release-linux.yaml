@@ -1,0 +1,134 @@
+name: Release Linux
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to release (e.g. v1.0.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-linux-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Resolve Version
+        id: version
+        env:
+          REF: ${{ inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          tag="${REF#refs/tags/}"
+          version="${tag#v}"
+          if ! [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "invalid release ref '$tag': expected a tag like v1.2.3" >&2
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Packaging Only2FA $version ($tag)"
+
+  package:
+    needs: prepare
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: Linux
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3
+
+      - name: Show System
+        run: |
+          uname -a
+          dpkg --print-architecture
+          just --version
+
+      - name: Install Dependencies
+        run: just deps
+
+      - name: Run Checks
+        run: just check
+
+      - name: Build Debian Package
+        run: just deb "${{ needs.prepare.outputs.version }}"
+
+      - name: Validate Package
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          deb="dist/only2fa_${VERSION}_${ARCH}.deb"
+          test -f "$deb"
+          test "$(dpkg-deb -f "$deb" Package)" = "only2fa"
+          test "$(dpkg-deb -f "$deb" Version)" = "$VERSION"
+          test "$(dpkg-deb -f "$deb" Architecture)" = "$ARCH"
+          dpkg-deb --info "$deb"
+          dpkg-deb --contents "$deb"
+          (cd dist && sha256sum -c "only2fa_${VERSION}_${ARCH}.deb.sha256")
+
+      - name: Upload Package Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: only2fa-${{ needs.prepare.outputs.version }}-linux-${{ matrix.arch }}
+          path: |
+            Linux/dist/only2fa_*.deb
+            Linux/dist/only2fa_*.deb.sha256
+          retention-days: 7
+          if-no-files-found: error
+
+  publish:
+    needs:
+      - prepare
+      - package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: only2fa-${{ needs.prepare.outputs.version }}-linux-*
+          path: dist
+          merge-multiple: true
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          set -euo pipefail
+          ls -l dist
+          (cd dist && sha256sum -c ./*.sha256)
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "$TAG" --generate-notes --verify-tag
+          fi
+          gh release upload "$TAG" dist/only2fa_*.deb dist/only2fa_*.deb.sha256 --clobber

@@ -37,11 +37,24 @@ just test      # unit tests; no display or keyring needed
 just check     # tests plus desktop-file and AppStream validation
 just build     # compile a debug build without launching
 just release   # compile an optimized release build
+just deb       # build a Debian package in dist/
 just clean     # remove build output
 ```
 
-All build output stays in `build/` under this directory. The Justfile is
-self-contained and does not depend on the repository's top-level Justfile.
+All build output stays in `build/` under this directory, and packages are
+written to `dist/`. The Justfile is self-contained and does not depend on the
+repository's top-level Justfile.
+
+## Packaging
+
+`just deb [version]` builds `dist/only2fa_<version>_<arch>.deb` and a matching
+`.sha256` checksum. The version defaults to the CMake project version.
+
+Tagged releases are built and published by
+`.github/workflows/release-linux.yaml` on Ubuntu 24.04 runners for `amd64` and
+`arm64`. The workflow runs the checks and tests, builds the packages with
+`just deb`, and attaches the unsigned `.deb` files and checksums to the GitHub
+Release for the tag.
 
 ## Using the app
 
@@ -121,13 +134,14 @@ through GTK's URI launcher, not through shell commands.
 
 ```text
 Linux/
-  Justfile                 local build/run/test targets
-  CMakeLists.txt           C++20 build
+  Justfile                 local build/run/test/package targets
+  CMakeLists.txt           C++20 build and install rules
   only2fa.gresource.xml    bundled stylesheet, icons, and license
   src/core/                accounts, Base32, TOTP, otpauth parsing, store, codec
   src/storage/             asynchronous Secret Service backend
   src/ui/                  GTK 4 / libadwaita widgets and application
   data/                    stylesheet, symbolic icons, app icon, desktop metadata
+  packaging/               Debian copyright file
   tests/                   GoogleTest unit tests
   LICENSE                  BSD-3-Clause license bundled into the app
 ```
@@ -145,9 +159,9 @@ desktop session.
 
 ## Not included yet
 
-Packaging (`.deb`, Flatpak, Snap) is deliberately deferred while the app is being
-run with `just run`. Importing accounts from macOS, QR-code scanning, account
-editing, and synchronization are not part of this implementation.
+Flatpak and Snap packaging are not included. Importing accounts from macOS,
+QR-code scanning, account editing, and synchronization are not part of this
+implementation.
 
 ## License
 
