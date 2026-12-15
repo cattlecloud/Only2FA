@@ -12,6 +12,9 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(ONLY2FA_BUILD_TESTS "Build the Only2FA unit tests" ON)
 option(ONLY2FA_WERROR "Treat compiler warnings as errors" OFF)
+set(ONLY2FA_VERSION "${PROJECT_VERSION}" CACHE STRING "Only2FA application version")
+
+include(GNUInstallDirs)
 
 find_package(PkgConfig REQUIRED)
 
@@ -80,13 +83,21 @@ target_link_libraries(only2fa-ui
         PkgConfig::ADWAITA
         PkgConfig::PANGO
 )
-target_compile_definitions(only2fa-ui PRIVATE ONLY2FA_VERSION="${PROJECT_VERSION}")
+target_compile_definitions(only2fa-ui PRIVATE ONLY2FA_VERSION="${ONLY2FA_VERSION}")
 
 add_executable(only2fa
     src/main.cpp
     ${ONLY2FA_RESOURCES_C}
 )
 target_link_libraries(only2fa PRIVATE only2fa-ui)
+
+install(TARGETS only2fa RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES data/net.cattlecloud.only2fa.desktop
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+install(FILES data/icons/scalable/apps/net.cattlecloud.only2fa.svg
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
+install(FILES data/net.cattlecloud.only2fa.metainfo.xml
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
 
 function(only2fa_enable_warnings target)
     target_compile_options(${target} PRIVATE
