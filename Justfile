@@ -20,4 +20,4 @@ init:
 [group('web')]
 site port="8000":
     @echo "open http://localhost:{{ port }}/only2fa/"
-    PORT={{ port }} $GOBIN/just-files "/only2fa/:{{ justfile_directory() }}/website"
+    PORT={{ port }} $GOBIN/just-files "/only2fa/:{{ justfile_directory() }}/Website"

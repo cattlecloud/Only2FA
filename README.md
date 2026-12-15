@@ -42,7 +42,7 @@ its desktop.
 .
 ├── Mac/          macOS app, tests, packaging, and Justfile
 ├── Linux/        Linux app, tests, assets, and Justfile
-├── website/      static onlylogins.net/only2fa website assets
+├── Website/      static onlylogins.net/only2fa website assets
 ├── .github/      CI and release workflows
 ├── Justfile      shared website preview helpers
 └── LICENSE       BSD-3-Clause license
@@ -57,7 +57,7 @@ just init      # one-time install of just-files into .bin/
 just site      # preview the site at http://localhost:8000/only2fa/
 ```
 
-See [website/README.md](website/README.md) for details.
+See [Website/README.md](Website/README.md) for details.
 
 ## Open Source
 
