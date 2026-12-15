@@ -21,6 +21,7 @@ concurrency:
 
 jobs:
   test:
+    name: CI macOS Tests
     runs-on: macos-26
     timeout-minutes: 15
     defaults:
@@ -52,7 +53,7 @@ jobs:
           codesign --verify --strict --verbose=2 .build/Only2FA.app
 
   linux:
-    name: Linux
+    name: CI Linux Tests
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults:
