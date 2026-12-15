@@ -20,6 +20,7 @@ concurrency:
 
 jobs:
   package:
+    name: Release macOS App Store Package
     runs-on: macos-26
     environment: appstore
     timeout-minutes: 30

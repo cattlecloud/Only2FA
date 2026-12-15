@@ -20,6 +20,7 @@ concurrency:
 
 jobs:
   prepare:
+    name: Release Linux Resolve Version
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -43,6 +44,7 @@ jobs:
           echo "Packaging Only2FA $version ($tag)"
 
   package:
+    name: Release Linux Debian Package (${{ matrix.arch }})
     needs: prepare
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
@@ -105,6 +107,7 @@ jobs:
           if-no-files-found: error
 
   publish:
+    name: Release Linux Publish Release
     needs:
       - prepare
       - package
