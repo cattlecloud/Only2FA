@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Only2FA
+Comment=A native Linux two-factor authenticator
+Exec=only2fa
+Icon=net.cattlecloud.only2fa
+Terminal=false
+Categories=System;Security;
+Keywords=2FA;TOTP;Authenticator;OTP;Security;
+StartupNotify=true

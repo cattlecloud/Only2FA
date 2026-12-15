@@ -4,75 +4,60 @@
 [![Latest Tag](https://img.shields.io/github/v/tag/cattlecloud/Only2FA?style=flat-square&labelColor=1f1a13&color=a56612&label=Latest%20Tag)](https://github.com/cattlecloud/Only2FA/tags)
 [![Run CI Tests](https://img.shields.io/github/actions/workflow/status/cattlecloud/Only2FA/ci.yaml?style=flat-square&labelColor=1f1a13&label=Run%20CI%20Tests&logo=github&color=a56612)](https://github.com/cattlecloud/Only2FA/actions/workflows/ci.yaml)
 
-Only2FA is a free and open source macOS 2FA authenticator application.
+Only2FA is a free and open source two-factor authenticator application for macOS
+and Linux.
 
 Manage any number of websites / issuers by pasting a setup key or setup link.
-Stores accounts in your Apple Keychain and syncs them across your Macs through
-iCloud Keychain.
+Codes update live with a countdown ring, and clicking an account copies its
+current code. Each platform stores accounts and secrets in its native keyring.
 
-No Ads. No purchases. No telemetry.
-
-Built with SwiftUI, AppKit, CryptoKit, and the Security framework.
-Zero third-party dependencies.
+No ads. No purchases. No telemetry.
 
 ## Features
 
-- Supports TOTP (RFC 6238) with SHA-1, SHA-256, and SHA-512, 6-8 digits
-- Create account by pasting a setup key or setup link
-- Live updating codes with countdown ring
-- Click a row to copy the 6-8 digit code
-- Accounts and secrets stored in Apple Keychain and synced by iCloud Keychain
-- Append-only account records and 30-day tombstones make offline syncing safe
+- Supports TOTP (RFC 6238) with SHA-1, SHA-256, and SHA-512, 6–8 digits
+- Create accounts by pasting a setup key or setup link
+- Live updating codes with a countdown ring
+- Click an account to copy its code, with copy and delete actions on hover and in
+  a context menu
+- Accounts and secrets stored in the platform keyring
+- Delete confirmation and duplicate-account protection
+- No ads, purchases, or telemetry
 
-## Requirements
+## Platforms
 
-- macOS 15 or newer
-- iCloud Keychain enabled with the same Apple ID on each Mac you sync
-- Swift 6.4 toolchain (Command Line Tools are sufficient)
-- [just](https://github.com/casey/just) Command Runner
-- Go (only for `just init`, used by the website preview)
+| Platform | Requirements | Interface and storage | Guide |
+| --- | --- | --- | --- |
+| macOS | macOS 15 or newer; iCloud Keychain enabled to sync between Macs | SwiftUI, AppKit, CryptoKit, and the Security framework. Accounts and secrets live in Apple Keychain and sync through iCloud Keychain. | [Mac/README.md](Mac/README.md) |
+| Linux | Ubuntu 24.04 LTS or newer, or Debian 13 or newer; a Secret Service provider such as GNOME Keyring | GTK 4, libadwaita, and C++20. Accounts and secrets live in the desktop keyring and stay local to that computer. | [Linux/README.md](Linux/README.md) |
 
-## Build and run
+Each platform is self-contained under its directory, with its own build
+instructions and `Justfile`. Both versions support the same setup flow and TOTP
+formats, and each provides a native application with a look and feel tailored to
+its desktop.
 
-Debug builds use an in-memory vault so they can run without Apple's restricted
-keychain-sharing entitlement. Data added locally disappears when the app
-quits. Release builds always use the synchronizable iCloud Keychain store and
-are signed with the distribution entitlement during `just artifact`.
+## Repository layout
 
-```sh
-just run       # build and launch a local debug build
-just tests     # run the unit tests
+```text
+.
+├── Mac/          macOS app, tests, packaging, and Justfile
+├── Linux/        Linux app, tests, assets, and Justfile
+├── website/      static onlylogins.net/only2fa website assets
+├── .github/      CI and release workflows
+├── Justfile      shared website preview helpers
+└── LICENSE       BSD-3-Clause license
 ```
 
-To preview the website locally, see [website/README.md](website/README.md).
+## Website preview
 
-## Data
-
-- Accounts and secrets: synchronizable generic-password items in Apple's
-  data-protection Keychain (`service=net.cattlecloud.only2fa`), synced by
-  iCloud Keychain.
-- There is no local metadata file.
-- Deletion writes a tombstone, removes the secret, and retires the deleted
-  account's records once the tombstone is more than 30 days old.
+The root `Justfile` contains only the shared website helpers:
 
 ```sh
-just reset           # remove legacy local metadata from old development builds
+just init      # one-time install of just-files into .bin/
+just site      # preview the site at http://localhost:8000/only2fa/
 ```
 
-## Releasing
-
-Only2FA ships through the Mac App Store. Releases are tag-driven:
-
-```sh
-git tag v1.0.0
-git push origin v1.0.0
-```
-
-Local staging without signing:
-
-```sh
-just stage 1.0.0
-```
+See [website/README.md](website/README.md) for details.
 
 ## Open Source
 
@@ -84,4 +69,3 @@ community member contributions from people like you.
 ## License
 
 BSD-3-Clause. See [LICENSE](LICENSE).
-
