@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+  <gresource prefix="/net/cattlecloud/only2fa">
+    <file alias="style.css">data/style.css</file>
+    <file alias="LICENSE">LICENSE</file>
+    <file alias="icons/scalable/actions/only2fa-key-symbolic.svg">data/icons/scalable/actions/only2fa-key-symbolic.svg</file>
+    <file alias="icons/scalable/actions/only2fa-lock-symbolic.svg">data/icons/scalable/actions/only2fa-lock-symbolic.svg</file>
+    <file alias="icons/scalable/actions/only2fa-plus-symbolic.svg">data/icons/scalable/actions/only2fa-plus-symbolic.svg</file>
+    <file alias="icons/scalable/actions/only2fa-copy-symbolic.svg">data/icons/scalable/actions/only2fa-copy-symbolic.svg</file>
+    <file alias="icons/scalable/actions/only2fa-trash-symbolic.svg">data/icons/scalable/actions/only2fa-trash-symbolic.svg</file>
+    <file alias="icons/scalable/actions/only2fa-check-symbolic.svg">data/icons/scalable/actions/only2fa-check-symbolic.svg</file>
+    <file alias="icons/scalable/actions/only2fa-menu-symbolic.svg">data/icons/scalable/actions/only2fa-menu-symbolic.svg</file>
+    <file alias="icons/scalable/apps/net.cattlecloud.only2fa.svg">data/icons/scalable/apps/net.cattlecloud.only2fa.svg</file>
+  </gresource>
+</gresources>

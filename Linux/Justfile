@@ -1,0 +1,104 @@
+# Copyright (c) 2026 CattleCloud LLC
+# SPDX-License-Identifier: BSD-3-Clause
+
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+root := justfile_directory()
+build_dir := root / "build"
+
+# print available commands
+[private]
+default:
+    @just --list
+
+# install build dependencies on Debian or Ubuntu
+[group('bootstrap')]
+deps:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    if ! command -v apt-get >/dev/null 2>&1; then
+        echo "just deps supports Debian/Ubuntu systems using apt-get." >&2
+        exit 1
+    fi
+
+    packages=(
+        build-essential
+        cmake
+        ninja-build
+        pkg-config
+        libgtk-4-dev
+        libadwaita-1-dev
+        libsecret-1-dev
+        libssl-dev
+        libglib2.0-dev
+        libgtest-dev
+        desktop-file-utils
+        appstream
+    )
+
+    if [ "$(id -u)" -eq 0 ]; then
+        apt-get update
+        apt-get install -y --no-install-recommends "${packages[@]}"
+    else
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends "${packages[@]}"
+    fi
+
+    echo
+    echo "Build dependencies installed. Run 'just run' to launch Only2FA."
+
+# configure the build directory
+[private]
+_configure mode="Debug":
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    if ! pkg-config --exists gtk4 libadwaita-1 libsecret-1 libcrypto; then
+        echo "Missing build dependencies. Run 'just deps' first." >&2
+        exit 1
+    fi
+
+    cmake -S "{{root}}" -B "{{build_dir}}" -G Ninja \
+        -DCMAKE_BUILD_TYPE={{mode}} \
+        -DONLY2FA_BUILD_TESTS=ON
+
+# compile the application (debug)
+[group('build')]
+build: (_configure "Debug")
+    cmake --build "{{build_dir}}" --parallel
+
+# build and launch the application
+[group('build')]
+run: build
+    exec "{{build_dir}}/only2fa"
+
+# compile the application (release)
+[group('build')]
+release: (_configure "Release")
+    cmake --build "{{build_dir}}" --parallel
+
+# run the unit tests
+[group('build')]
+test: (_configure "Debug")
+    cmake --build "{{build_dir}}" --target only2fa-tests --parallel
+    ctest --test-dir "{{build_dir}}" --output-on-failure
+
+# run tests and validate desktop metadata
+[group('build')]
+check: test
+    @if command -v desktop-file-validate >/dev/null 2>&1; then \
+        desktop-file-validate "{{root}}/data/net.cattlecloud.only2fa.desktop"; \
+    else \
+        echo "desktop-file-validate not installed; skipping desktop file check"; \
+    fi
+    @if command -v appstreamcli >/dev/null 2>&1; then \
+        appstreamcli validate --no-net "{{root}}/data/net.cattlecloud.only2fa.metainfo.xml"; \
+    else \
+        echo "appstreamcli not installed; skipping AppStream check"; \
+    fi
+
+# remove build output
+[group('build')]
+clean:
+    rm -rf "{{build_dir}}"

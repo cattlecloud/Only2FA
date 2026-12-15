@@ -6,29 +6,8 @@
 .AppleDouble
 .LSOverride
 
-# Swift Package Manager
-.build/
-.swiftpm/
-DerivedData/
-.index-build/
-
-# Xcode
-*.xcuserstate
-xcuserdata/
-*.xcodeproj/
-*.xcworkspace/
-
-# Build products
-*.app/
-*.dSYM/
-*.swiftmodule
+# Compiled objects
 *.o
-
-# Staged release artifacts
-dist/
 
 # Locally installed tools
 .bin/
-
-# Generated app icon (rebuild with `just icon`)
-packaging/Only2FA.icns

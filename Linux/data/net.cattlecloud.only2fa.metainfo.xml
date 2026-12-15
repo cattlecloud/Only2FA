@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>net.cattlecloud.only2fa</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>BSD-3-Clause</project_license>
+  <name>Only2FA</name>
+  <summary>A native Linux two-factor authenticator</summary>
+  <developer id="net.cattlecloud">
+    <name>CattleCloud LLC</name>
+  </developer>
+  <description>
+    <p>
+      Only2FA is a free and open source TOTP authenticator for Linux desktops that keeps
+      every account in the system keyring.
+    </p>
+    <p>
+      Paste a setup key or an otpauth:// setup link to add an account. Codes update live
+      with a countdown ring; click a row or use its copy button to copy the current code.
+    </p>
+    <p>
+      Accounts are stored as individual items in the system keyring through the Secret
+      Service API. There is no local account file, no account telemetry, no ads, and no
+      purchases.
+    </p>
+    <ul>
+      <li>Supports TOTP with SHA-1, SHA-256, and SHA-512 and 6 to 8 digits</li>
+      <li>Accepts bare Base32 setup keys and otpauth:// links</li>
+      <li>Stores every account in the desktop keyring</li>
+      <li>Built with GTK 4, libadwaita, and modern C++</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">net.cattlecloud.only2fa.desktop</launchable>
+  <provides>
+    <binary>only2fa</binary>
+  </provides>
+  <categories>
+    <category>System</category>
+    <category>Security</category>
+  </categories>
+  <url type="homepage">https://onlylogins.net/only2fa/</url>
+  <url type="bugtracker">https://github.com/cattlecloud/Only2FA/issues</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-15">
+      <description>
+        <p>Initial Linux release with GTK 4, libadwaita, and system keyring storage.</p>
+      </description>
+    </release>
+  </releases>
+</component>

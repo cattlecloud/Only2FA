@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <rect x="24" y="24" width="208" height="208" rx="48" fill="#16120c"/>
+  <rect x="24" y="24" width="208" height="208" rx="48" fill="none" stroke="#3d3427" stroke-width="2"/>
+  <text x="128" y="172" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="700" font-size="118" letter-spacing="-5"><tspan fill="#e0a04a">O</tspan><tspan fill="#f0e6d2">2</tspan></text>
+</svg>
