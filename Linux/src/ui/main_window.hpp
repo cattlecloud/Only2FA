@@ -42,6 +42,8 @@ private:
     static void onAddAccountAction(GSimpleAction* action, GVariant* parameter, gpointer user_data);
     static void onRetryClicked(GtkButton* button, gpointer user_data);
     static void onWebsiteClicked(GtkButton* button, gpointer user_data);
+    static void onAboutWebsiteClicked(GtkButton* button, gpointer user_data);
+    static void onAboutLicenseClicked(GtkButton* button, gpointer user_data);
     static void onDeleteResponse(GObject* source, GAsyncResult* result, gpointer user_data);
     static void onAlertDismissed(GObject* source, GAsyncResult* result, gpointer user_data);
     static void onUriLaunched(GObject* source, GAsyncResult* result, gpointer user_data);
