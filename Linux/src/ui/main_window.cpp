@@ -478,30 +478,76 @@ void MainWindow::onAlertDismissed(GObject* source, GAsyncResult* result, gpointe
     (void)adw_alert_dialog_choose_finish(ADW_ALERT_DIALOG(source), result);
 }
 
-G_GNUC_BEGIN_IGNORE_DEPRECATIONS
 void MainWindow::showAbout() {
-    AdwAboutWindow* about = ADW_ABOUT_WINDOW(adw_about_window_new());
-    gtk_widget_add_css_class(GTK_WIDGET(about), "only2fa-surface");
-    adw_about_window_set_application_name(about, "Only2FA");
-    adw_about_window_set_application_icon(about, "net.cattlecloud.only2fa");
-    adw_about_window_set_developer_name(about, "CattleCloud LLC");
-    adw_about_window_set_version(about, ONLY2FA_VERSION);
-    adw_about_window_set_comments(
-        about,
+    AdwDialog* dialog = adw_dialog_new();
+    gtk_widget_add_css_class(GTK_WIDGET(dialog), "only2fa-about");
+    adw_dialog_set_title(dialog, nullptr);
+    adw_dialog_set_follows_content_size(dialog, TRUE);
+    adw_dialog_set_content_width(dialog, 380);
+
+    GtkWidget* content = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
+    gtk_widget_set_margin_start(content, 24);
+    gtk_widget_set_margin_end(content, 24);
+    gtk_widget_set_margin_top(content, 24);
+    gtk_widget_set_margin_bottom(content, 20);
+
+    GtkWidget* icon = gtk_image_new_from_icon_name("net.cattlecloud.only2fa");
+    gtk_image_set_pixel_size(GTK_IMAGE(icon), 72);
+    gtk_widget_set_halign(icon, GTK_ALIGN_CENTER);
+    gtk_box_append(GTK_BOX(content), icon);
+
+    GtkWidget* title = gtk_label_new("Only2FA");
+    gtk_widget_add_css_class(title, "about-title");
+    gtk_box_append(GTK_BOX(content), title);
+
+    GtkWidget* version = gtk_label_new("Version " ONLY2FA_VERSION);
+    gtk_widget_add_css_class(version, "about-version");
+    gtk_box_append(GTK_BOX(content), version);
+
+    GtkWidget* description = gtk_label_new(
         "A native Linux two-factor authenticator.\n\n"
         "Accounts are stored in your system keyring.\n\n"
         "No ads. No purchases. No telemetry.");
-    adw_about_window_set_website(about, kOnly2faWebsite);
-    adw_about_window_set_copyright(about, "© 2026 CattleCloud LLC");
-    adw_about_window_set_license_type(about, GTK_LICENSE_BSD_3);
-    static const char* developers[] = {"CattleCloud LLC", nullptr};
-    adw_about_window_set_developers(about, developers);
+    gtk_widget_add_css_class(description, "about-description");
+    gtk_label_set_justify(GTK_LABEL(description), GTK_JUSTIFY_CENTER);
+    gtk_label_set_wrap(GTK_LABEL(description), TRUE);
+    gtk_label_set_max_width_chars(GTK_LABEL(description), 42);
+    gtk_widget_set_margin_top(description, 6);
+    gtk_box_append(GTK_BOX(content), description);
 
-    gtk_window_set_transient_for(GTK_WINDOW(about), window_);
-    gtk_window_set_modal(GTK_WINDOW(about), TRUE);
-    gtk_window_present(GTK_WINDOW(about));
+    GtkWidget* credit = gtk_label_new("CattleCloud LLC  ·  © 2026 CattleCloud LLC");
+    gtk_widget_add_css_class(credit, "about-credit");
+    gtk_widget_set_margin_top(credit, 8);
+    gtk_box_append(GTK_BOX(content), credit);
+
+    GtkWidget* buttons = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
+    gtk_widget_set_margin_top(buttons, 10);
+
+    GtkWidget* website_button = gtk_button_new_with_label("Website");
+    gtk_widget_add_css_class(website_button, "quiet-button");
+    g_signal_connect(
+        website_button, "clicked", G_CALLBACK(&MainWindow::onAboutWebsiteClicked), this);
+    gtk_box_append(GTK_BOX(buttons), website_button);
+
+    GtkWidget* license_button = gtk_button_new_with_label("License");
+    gtk_widget_add_css_class(license_button, "quiet-button");
+    g_signal_connect(
+        license_button, "clicked", G_CALLBACK(&MainWindow::onAboutLicenseClicked), this);
+    gtk_box_append(GTK_BOX(buttons), license_button);
+
+    GtkWidget* spacer = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_widget_set_hexpand(spacer, TRUE);
+    gtk_box_append(GTK_BOX(buttons), spacer);
+
+    GtkWidget* close_button = gtk_button_new_with_label("Close");
+    gtk_widget_add_css_class(close_button, "quiet-button");
+    g_signal_connect_swapped(close_button, "clicked", G_CALLBACK(adw_dialog_close), dialog);
+    gtk_box_append(GTK_BOX(buttons), close_button);
+    gtk_box_append(GTK_BOX(content), buttons);
+
+    adw_dialog_set_child(dialog, content);
+    adw_dialog_present(dialog, GTK_WIDGET(window_));
 }
-G_GNUC_END_IGNORE_DEPRECATIONS
 
 void MainWindow::showLicense() {
     AdwDialog* dialog = adw_dialog_new();
@@ -629,6 +675,14 @@ void MainWindow::onRetryClicked(GtkButton*, gpointer user_data) {
 
 void MainWindow::onWebsiteClicked(GtkButton*, gpointer user_data) {
     static_cast<MainWindow*>(user_data)->openUri(kOnlyLoginsWebsite);
+}
+
+void MainWindow::onAboutWebsiteClicked(GtkButton*, gpointer user_data) {
+    static_cast<MainWindow*>(user_data)->openUri(kOnly2faWebsite);
+}
+
+void MainWindow::onAboutLicenseClicked(GtkButton*, gpointer user_data) {
+    static_cast<MainWindow*>(user_data)->showLicense();
 }
 
 }  // namespace only2fa

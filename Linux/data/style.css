@@ -472,9 +472,32 @@ dialog.only2fa-alert sheet {
 }
 
 dialog.only2fa-license,
-dialog.only2fa-license sheet {
+dialog.only2fa-license sheet,
+dialog.only2fa-about,
+dialog.only2fa-about sheet {
   background-color: #211a13;
   color: #f0e6d2;
+}
+
+.about-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #f0e6d2;
+}
+
+.about-version {
+  font-size: 12px;
+  color: #b8a98f;
+}
+
+.about-description {
+  font-size: 12px;
+  color: #b8a98f;
+}
+
+.about-credit {
+  font-size: 11px;
+  color: #b8a98f;
 }
 
 .license-scroll {
