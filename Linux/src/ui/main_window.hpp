@@ -56,6 +56,7 @@ private:
     GtkWidget* buildListPage();
 
     void onStoreChanged();
+    void openUri(const char* uri);
     void rebuildRows();
     void updateHeader();
     void updateCopiedStates();
