@@ -18,7 +18,8 @@
 namespace only2fa {
 namespace {
 
-constexpr const char* kWebsite = "https://onlylogins.net/only2fa";
+constexpr const char* kOnly2faWebsite = "https://onlylogins.net/only2fa";
+constexpr const char* kOnlyLoginsWebsite = "https://onlylogins.net";
 
 void setAccessibleLabel(GtkWidget* widget, const char* label) {
     gtk_accessible_update_property(
@@ -490,7 +491,7 @@ void MainWindow::showAbout() {
         "A native Linux two-factor authenticator.\n\n"
         "Accounts are stored in your system keyring.\n\n"
         "No ads. No purchases. No telemetry.");
-    adw_about_window_set_website(about, kWebsite);
+    adw_about_window_set_website(about, kOnly2faWebsite);
     adw_about_window_set_copyright(about, "© 2026 CattleCloud LLC");
     adw_about_window_set_license_type(about, GTK_LICENSE_BSD_3);
     static const char* developers[] = {"CattleCloud LLC", nullptr};
@@ -574,7 +575,11 @@ void MainWindow::showLicense() {
 }
 
 void MainWindow::openWebsite() {
-    GtkUriLauncher* launcher = gtk_uri_launcher_new(kWebsite);
+    openUri(kOnly2faWebsite);
+}
+
+void MainWindow::openUri(const char* uri) {
+    GtkUriLauncher* launcher = gtk_uri_launcher_new(uri);
     gtk_uri_launcher_launch(
         launcher,
         window_,
@@ -623,7 +628,7 @@ void MainWindow::onRetryClicked(GtkButton*, gpointer user_data) {
 }
 
 void MainWindow::onWebsiteClicked(GtkButton*, gpointer user_data) {
-    static_cast<MainWindow*>(user_data)->openWebsite();
+    static_cast<MainWindow*>(user_data)->openUri(kOnlyLoginsWebsite);
 }
 
 }  // namespace only2fa
