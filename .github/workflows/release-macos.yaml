@@ -1,4 +1,4 @@
-name: Release macOS to App Store
+name: Release macOS
 
 on:
   push:
