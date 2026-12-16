@@ -50,11 +50,24 @@ repository's top-level Justfile.
 `just deb [version]` builds `dist/only2fa_<version>_<arch>.deb` and a matching
 `.sha256` checksum. The version defaults to the CMake project version.
 
+`snap/snapcraft.yaml` defines a strict, GNOME-extension snap based on `core24`.
+From this `Linux/` directory, `snapcraft pack --destructive-mode` builds a
+`.snap` package. The snap declares the `password-manager-service` plug so it can
+reach the desktop keyring; connect it manually after a local install if it is not
+already connected:
+
+```sh
+sudo snap connect only2fa:password-manager-service
+```
+
 Tagged releases are built and published by
 `.github/workflows/release-linux.yaml` on Ubuntu 24.04 runners for `amd64` and
-`arm64`. The workflow runs the checks and tests, builds the packages with
-`just deb`, and attaches the unsigned `.deb` files and checksums to the GitHub
-Release for the tag.
+`arm64`. The workflow runs the checks and tests, builds the Debian packages with
+`just deb`, and builds the snaps with Snapcraft in a separate job. Both the
+unsigned `.deb` files and the `.snap` files, with matching checksums, are
+uploaded as workflow artifacts and attached to the GitHub Release for the tag.
+The `.snap` files are intended to be uploaded manually to the Snap Store
+dashboard.
 
 ## Using the app
 
@@ -142,6 +155,7 @@ Linux/
   src/ui/                  GTK 4 / libadwaita widgets and application
   data/                    stylesheet, symbolic icons, app icon, desktop metadata
   packaging/               Debian copyright file
+  snap/                    Snapcraft configuration for the core24 GNOME snap
   tests/                   GoogleTest unit tests
   LICENSE                  BSD-3-Clause license bundled into the app
 ```
@@ -159,7 +173,7 @@ desktop session.
 
 ## Not included yet
 
-Flatpak and Snap packaging are not included. Importing accounts from macOS,
+Flatpak packaging is not included. Importing accounts from macOS,
 QR-code scanning, account editing, and synchronization are not part of this
 implementation.
 

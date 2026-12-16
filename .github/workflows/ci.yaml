@@ -70,6 +70,21 @@ jobs:
           gcc --version | head -n 1
           just --version
 
+      # The Ubuntu runner image includes a Microsoft apt source. When that
+      # third-party host fails (for example with 403), apt-get update exits 100
+      # and blocks installing unrelated Ubuntu packages. Drop those sources
+      # before running apt so CI only depends on Ubuntu's repositories.
+      - name: Remove Failing Third-Party apt Sources
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          for file in /etc/apt/sources.list.d/*; do
+            if grep -q 'packages\.microsoft\.com' "$file"; then
+              echo "removing $file"
+              sudo rm -f "$file"
+            fi
+          done
+
       - name: Install Dependencies
         run: just deps
 
