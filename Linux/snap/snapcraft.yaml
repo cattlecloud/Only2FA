@@ -1,0 +1,66 @@
+# Copyright (c) 2026 CattleCloud LLC
+# SPDX-License-Identifier: BSD-3-Clause
+
+name: only2fa
+title: Only2FA
+summary: Native two-factor authenticator for GTK desktops
+description: |
+  Only2FA is a free and open source TOTP authenticator that keeps every
+  account in the system keyring.
+
+  Paste a Base32 setup key or an otpauth:// link to add an account. Codes
+  update live with a countdown ring; click a row or its copy button to copy
+  the current code. It supports SHA-1, SHA-256, and SHA-512 with 6 to 8
+  digits.
+
+  There is no local account file, no telemetry, no ads, and no purchases.
+license: BSD-3-Clause
+website: https://onlylogins.net/only2fa/
+source-code: https://github.com/cattlecloud/Only2FA
+issues: https://github.com/cattlecloud/Only2FA/issues
+base: core24
+confinement: strict
+grade: stable
+adopt-info: only2fa
+icon: data/icons/scalable/apps/net.cattlecloud.only2fa.svg
+
+apps:
+  only2fa:
+    command: usr/bin/only2fa
+    desktop: usr/share/applications/net.cattlecloud.only2fa.desktop
+    common-id: net.cattlecloud.only2fa
+    extensions:
+      - gnome
+    plugs:
+      - password-manager-service
+
+parts:
+  only2fa:
+    plugin: nil
+    source: .
+    build-packages:
+      - build-essential
+      - cmake
+      - ninja-build
+      - pkg-config
+    override-build: |
+      set -euo pipefail
+
+      version="${ONLY2FA_VERSION:-}"
+      if [ -z "$version" ]; then
+        version="$(sed -n 's/^project(only2fa VERSION \([0-9][0-9.]*\).*/\1/p' "$CRAFT_PART_SRC/CMakeLists.txt")"
+      fi
+      version="${version#v}"
+      if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+        echo "invalid snap version '$version': expected something like 1.2.3" >&2
+        exit 1
+      fi
+
+      craftctl set version="$version"
+
+      cmake -S "$CRAFT_PART_SRC" -B "$CRAFT_PART_BUILD" -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DONLY2FA_BUILD_TESTS=OFF \
+        -DONLY2FA_VERSION="$version"
+      cmake --build "$CRAFT_PART_BUILD" --target only2fa --parallel
+      DESTDIR="$CRAFT_PART_INSTALL" cmake --install "$CRAFT_PART_BUILD" --prefix /usr --strip
