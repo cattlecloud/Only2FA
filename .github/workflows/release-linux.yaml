@@ -179,7 +179,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          sudo env PATH="/snap/bin:$PATH" ONLY2FA_VERSION="$VERSION" \
+          sudo env PATH="/snap/snapcraft/current/libexec/snapcraft:/snap/bin:$PATH" \
+            ONLY2FA_VERSION="$VERSION" \
             /snap/snapcraft/current/bin/snapcraft pack \
               --destructive-mode --output dist
 
