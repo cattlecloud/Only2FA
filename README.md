@@ -26,10 +26,10 @@ No ads. No purchases. No telemetry.
 
 ## Platforms
 
-| Platform | Requirements | Interface and storage | Guide |
-| --- | --- | --- | --- |
-| macOS | macOS 15 or newer; iCloud Keychain enabled to sync between Macs | SwiftUI, AppKit, CryptoKit, and the Security framework. Accounts and secrets live in Apple Keychain and sync through iCloud Keychain. | [Mac/README.md](Mac/README.md) |
-| Linux | Ubuntu 24.04 LTS or newer, or Debian 13 or newer; a Secret Service provider such as GNOME Keyring | GTK 4, libadwaita, and C++20. Accounts and secrets live in the desktop keyring and stay local to that computer. | [Linux/README.md](Linux/README.md) |
+| Platform | Requirements | Interface and storage |
+| --- | --- | --- |
+| [macOS](Mac/README.md) | macOS 15 or newer; iCloud Keychain enabled to sync between Macs | SwiftUI, AppKit, CryptoKit, and the Security framework. Accounts and secrets live in Apple Keychain and sync through iCloud Keychain. |
+| [Linux](Linux/README.md) | Ubuntu 24.04 LTS or newer, or Debian 13 or newer; a Secret Service provider such as GNOME Keyring | GTK 4, libadwaita, and C++20. Accounts and secrets live in the desktop keyring and stay local to that computer. |
 
 Each platform is self-contained under its directory, with its own build
 instructions and `Justfile`. Both versions support the same setup flow and TOTP
