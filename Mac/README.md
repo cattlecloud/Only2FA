@@ -80,4 +80,4 @@ community member contributions from people like you.
 
 ## License
 
-BSD-3-Clause. See [../LICENSE](../LICENSE).
+BSD-3-Clause. See [LICENSE](../LICENSE).
