@@ -1,6 +1,7 @@
 # Only2FA for Linux
 
-A native GTK 4 implementation of Only2FA for Debian and Ubuntu desktops.
+A native GTK 4 implementation of Only2FA for Linux desktops, packaged for Debian,
+Ubuntu, Snap, and Flatpak.
 
 It supports the same core workflow as the macOS application: paste a Base32 setup
 key or an `otpauth://` link, see live TOTP codes with a countdown ring, click an
@@ -60,14 +61,42 @@ already connected:
 sudo snap connect only2fa:password-manager-service
 ```
 
+`flatpak/net.cattlecloud.only2fa.yaml` builds a Flatpak using the GNOME 50
+runtime and SDK. Install those and `flatpak-builder`, then build and run it
+locally from this `Linux/` directory:
+
+```sh
+flatpak remote-add --user --if-not-exists flathub \
+  https://flathub.org/repo/flathub.flatpakrepo
+flatpak install --user flathub org.gnome.Platform//50 org.gnome.Sdk//50
+flatpak-builder --user --install --force-clean --default-branch=stable \
+  build/flatpak flatpak/net.cattlecloud.only2fa.yaml
+flatpak run net.cattlecloud.only2fa
+```
+
+The Flatpak grants only display, shared IPC, DRI rendering, and the
+`org.freedesktop.secrets` D-Bus name. To produce a single-file bundle:
+
+```sh
+mkdir -p dist
+flatpak-builder --user --force-clean --default-branch=stable \
+  --repo=build/flatpak-repo build/flatpak-build \
+  flatpak/net.cattlecloud.only2fa.yaml
+flatpak build-bundle \
+  --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo \
+  build/flatpak-repo dist/only2fa_<version>_<arch>.flatpak \
+  net.cattlecloud.only2fa stable
+```
+
 Tagged releases are built and published by
 `.github/workflows/release-linux.yaml` on Ubuntu 24.04 runners for `amd64` and
 `arm64`. The workflow runs the checks and tests, builds the Debian packages with
-`just deb`, and builds the snaps with Snapcraft in a separate job. Both the
-unsigned `.deb` files and the `.snap` files, with matching checksums, are
-uploaded as workflow artifacts and attached to the GitHub Release for the tag.
-The `.snap` files are intended to be uploaded manually to the Snap Store
-dashboard.
+`just deb`, and builds the snaps and Flatpaks in separate jobs. The unsigned
+`.deb`, `.snap`, and `.flatpak` files, with matching checksums, are uploaded as
+workflow artifacts and attached to the GitHub Release for the tag. The `.snap`
+files are intended to be uploaded manually to the Snap Store dashboard; the
+`.flatpak` bundles are single-file bundles for manual installation and
+distribution, not automatic Flathub submissions.
 
 ## Using the app
 
@@ -127,6 +156,11 @@ is normally GNOME Keyring's login collection.
 - The app keeps no local metadata file or cache. Adding and deleting are
   asynchronous libsecret operations; adding uses one keyring item, so there is no
   multi-item transaction to recover. Deleting removes that item.
+- Inside a Flatpak, libsecret normally uses the Secret portal and keeps its store
+  in the app's private Flatpak data directory rather than the host keyring. Where
+  the portal backend is unavailable, it falls back to the host Secret Service over
+  the granted `org.freedesktop.secrets` D-Bus name. Accounts are therefore not
+  shared between Flatpak and native or Snap installations.
 - Duplicate setup secrets are rejected.
 - Setup keys, generated codes, and pasted links are never logged. The temporary
   encoded payload is wiped after it is handed to libsecret, and decoded HMAC keys
@@ -156,6 +190,7 @@ Linux/
   data/                    stylesheet, symbolic icons, app icon, desktop metadata
   packaging/               Debian copyright file
   snap/                    Snapcraft configuration for the core24 GNOME snap
+  flatpak/                 Flatpak manifest for the GNOME 50 runtime
   tests/                   GoogleTest unit tests
   LICENSE                  BSD-3-Clause license bundled into the app
 ```
@@ -173,9 +208,8 @@ desktop session.
 
 ## Not included yet
 
-Flatpak packaging is not included. Importing accounts from macOS,
-QR-code scanning, account editing, and synchronization are not part of this
-implementation.
+Importing accounts from macOS, QR-code scanning, account editing, and
+synchronization are not part of this implementation.
 
 ## License
 

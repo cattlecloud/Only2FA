@@ -1,0 +1,5 @@
+{
+  "net.cattlecloud.only2fa": [
+    "module-only2fa-source-dir-not-allowed"
+  ]
+}

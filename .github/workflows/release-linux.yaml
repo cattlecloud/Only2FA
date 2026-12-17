@@ -215,12 +215,170 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+  flatpak:
+    name: Release Linux Flatpak Package (${{ matrix.arch }})
+    needs: prepare
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: Linux
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+            flatpak_arch: x86_64
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            flatpak_arch: aarch64
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: Verify Metainfo Release
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          set -euo pipefail
+          python3 - "$VERSION" data/net.cattlecloud.only2fa.metainfo.xml <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          version = sys.argv[1]
+          root = ET.parse(sys.argv[2]).getroot()
+          releases = root.findall("./releases/release")
+          if not releases:
+              raise SystemExit("metainfo has no release entries")
+          latest = releases[0].get("version")
+          if latest != version:
+              raise SystemExit(
+                  f"latest metainfo release is {latest!r}, expected {version!r}"
+              )
+          PY
+
+      # The Ubuntu runner image includes a Microsoft apt source. When that
+      # third-party host fails (for example with 403), apt-get update exits 100
+      # and blocks installing unrelated Ubuntu packages. Drop those sources
+      # before running apt so CI only depends on Ubuntu's repositories.
+      - name: Remove Failing Third-Party apt Sources
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          for file in /etc/apt/sources.list.d/*; do
+            if grep -q 'packages\.microsoft\.com' "$file"; then
+              echo "removing $file"
+              sudo rm -f "$file"
+            fi
+          done
+
+      - name: Install Flatpak
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends flatpak flatpak-builder
+          flatpak --version
+          flatpak-builder --version
+          flatpak remote-add --user --if-not-exists flathub \
+            https://flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user --noninteractive -y flathub \
+            org.gnome.Platform//50 org.gnome.Sdk//50 org.flatpak.Builder
+
+      - name: Lint Flatpak Manifest
+        run: |
+          set -euo pipefail
+          flatpak run --command=flatpak-builder-lint org.flatpak.Builder \
+            --exceptions \
+            --user-exceptions flatpak/lint-exceptions.json \
+            manifest flatpak/net.cattlecloud.only2fa.yaml
+
+      - name: Build Flatpak Bundle
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          ARCH: ${{ matrix.arch }}
+          FLATPAK_ARCH: ${{ matrix.flatpak_arch }}
+        run: |
+          set -euo pipefail
+          build_dir="$RUNNER_TEMP/flatpak-build"
+          repo_dir="$RUNNER_TEMP/flatpak-repo"
+          rm -rf "$build_dir" "$repo_dir"
+          flatpak-builder \
+            --user \
+            --force-clean \
+            --default-branch=stable \
+            --repo="$repo_dir" \
+            "$build_dir" \
+            flatpak/net.cattlecloud.only2fa.yaml
+          mkdir -p dist
+          flatpak build-bundle \
+            --arch="$FLATPAK_ARCH" \
+            --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo \
+            "$repo_dir" \
+            "dist/only2fa_${VERSION}_${ARCH}.flatpak" \
+            net.cattlecloud.only2fa \
+            stable
+
+      - name: Validate Package
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          ARCH: ${{ matrix.arch }}
+          FLATPAK_ARCH: ${{ matrix.flatpak_arch }}
+        run: |
+          set -euo pipefail
+          bundle="dist/only2fa_${VERSION}_${ARCH}.flatpak"
+          test -f "$bundle"
+
+          verify_dir="$RUNNER_TEMP/flatpak-verify-${ARCH}"
+          rm -rf "$verify_dir"
+          mkdir -p "$verify_dir"
+          export FLATPAK_USER_DIR="$verify_dir"
+          flatpak install --user --noninteractive --no-deps --bundle "$bundle"
+
+          test "$(flatpak info --user --show-arch net.cattlecloud.only2fa)" = "$FLATPAK_ARCH"
+          test "$(flatpak info --user --show-branch net.cattlecloud.only2fa)" = "stable"
+          test "$(flatpak info --user --show-runtime net.cattlecloud.only2fa)" = \
+            "org.gnome.Platform/${FLATPAK_ARCH}/50"
+
+          metadata="$(flatpak info --user --show-metadata net.cattlecloud.only2fa)"
+          printf '%s\n' "$metadata"
+          printf '%s\n' "$metadata" | grep -qx "name=net.cattlecloud.only2fa"
+          printf '%s\n' "$metadata" | grep -qx "command=only2fa"
+          printf '%s\n' "$metadata" | grep -qx "org.freedesktop.secrets=talk"
+
+          location="$(flatpak info --user --show-location net.cattlecloud.only2fa)"
+          if [ -d "$location/files" ]; then
+            location="$location/files"
+          fi
+          test -x "$location/bin/only2fa"
+          test -f "$location/share/applications/net.cattlecloud.only2fa.desktop"
+          test -f "$location/share/icons/hicolor/scalable/apps/net.cattlecloud.only2fa.svg"
+          test -f "$location/share/metainfo/net.cattlecloud.only2fa.metainfo.xml"
+          grep -Fq "<release version=\"${VERSION}\"" \
+            "$location/share/metainfo/net.cattlecloud.only2fa.metainfo.xml"
+
+          filename="only2fa_${VERSION}_${ARCH}.flatpak"
+          (cd dist && sha256sum "$filename" > "$filename.sha256")
+          (cd dist && sha256sum -c "$filename.sha256")
+
+      - name: Upload Package Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: only2fa-${{ needs.prepare.outputs.version }}-linux-flatpak-${{ matrix.arch }}
+          path: |
+            Linux/dist/only2fa_*.flatpak
+            Linux/dist/only2fa_*.flatpak.sha256
+          retention-days: 7
+          if-no-files-found: error
+
   publish:
     name: Release Linux Publish Release
     needs:
       - prepare
       - package
       - snap
+      - flatpak
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -246,4 +404,5 @@ jobs:
           fi
           gh release upload "$TAG" \
             dist/only2fa_*.deb dist/only2fa_*.deb.sha256 \
-            dist/only2fa_*.snap dist/only2fa_*.snap.sha256 --clobber
+            dist/only2fa_*.snap dist/only2fa_*.snap.sha256 \
+            dist/only2fa_*.flatpak dist/only2fa_*.flatpak.sha256 --clobber

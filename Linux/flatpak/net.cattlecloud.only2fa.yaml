@@ -1,0 +1,50 @@
+# Copyright (c) 2026 CattleCloud LLC
+# SPDX-License-Identifier: BSD-3-Clause
+
+app-id: net.cattlecloud.only2fa
+runtime: org.gnome.Platform
+runtime-version: '50'
+sdk: org.gnome.Sdk
+command: only2fa
+
+finish-args:
+  - --share=ipc
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --device=dri
+  - --talk-name=org.freedesktop.secrets
+
+modules:
+  - name: only2fa
+    buildsystem: simple
+    build-options:
+      secret-env:
+        - ONLY2FA_VERSION
+    build-commands:
+      - |
+        set -euo pipefail
+
+        version="${ONLY2FA_VERSION:-}"
+        if [ -z "$version" ]; then
+          version="$(sed -n 's/^project(only2fa VERSION \([0-9][0-9.]*\).*/\1/p' CMakeLists.txt)"
+        fi
+        version="${version#v}"
+        if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+          echo "invalid Flatpak version '$version': expected something like 1.2.3" >&2
+          exit 1
+        fi
+
+        cmake -S . -B flatpak-build -G Ninja \
+          -DCMAKE_BUILD_TYPE=Release \
+          -DCMAKE_INSTALL_PREFIX="$FLATPAK_DEST" \
+          -DONLY2FA_BUILD_TESTS=OFF \
+          -DONLY2FA_VERSION="$version"
+        cmake --build flatpak-build --target only2fa --parallel
+        cmake --install flatpak-build --prefix "$FLATPAK_DEST" --strip
+    sources:
+      - type: dir
+        path: ..
+        skip:
+          - build
+          - dist
+          - flatpak
