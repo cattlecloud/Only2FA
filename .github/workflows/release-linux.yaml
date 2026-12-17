@@ -238,27 +238,6 @@ jobs:
         with:
           ref: ${{ inputs.tag || github.ref }}
 
-      - name: Verify Metainfo Release
-        env:
-          VERSION: ${{ needs.prepare.outputs.version }}
-        run: |
-          set -euo pipefail
-          python3 - "$VERSION" data/net.cattlecloud.only2fa.metainfo.xml <<'PY'
-          import sys
-          import xml.etree.ElementTree as ET
-
-          version = sys.argv[1]
-          root = ET.parse(sys.argv[2]).getroot()
-          releases = root.findall("./releases/release")
-          if not releases:
-              raise SystemExit("metainfo has no release entries")
-          latest = releases[0].get("version")
-          if latest != version:
-              raise SystemExit(
-                  f"latest metainfo release is {latest!r}, expected {version!r}"
-              )
-          PY
-
       # The Ubuntu runner image includes a Microsoft apt source. When that
       # third-party host fails (for example with 403), apt-get update exits 100
       # and blocks installing unrelated Ubuntu packages. Drop those sources

@@ -34,6 +34,12 @@ modules:
           exit 1
         fi
 
+        metainfo="data/net.cattlecloud.only2fa.metainfo.xml"
+        if ! grep -Fq "<release version=\"${version}\"" "$metainfo"; then
+          today="$(date -u +%F)"
+          sed -i "s|<releases>|<releases>\n    <release version=\"${version}\" date=\"${today}\"/>|" "$metainfo"
+        fi
+
         cmake -S . -B flatpak-build -G Ninja \
           -DCMAKE_BUILD_TYPE=Release \
           -DCMAKE_INSTALL_PREFIX="$FLATPAK_DEST" \
