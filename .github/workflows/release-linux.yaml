@@ -257,13 +257,14 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends flatpak flatpak-builder
+          sudo apt-get install -y --no-install-recommends \
+            flatpak flatpak-builder librsvg2-common
           flatpak --version
           flatpak-builder --version
           flatpak remote-add --user --if-not-exists flathub \
             https://flathub.org/repo/flathub.flatpakrepo
           flatpak install --user --noninteractive -y flathub \
-            org.gnome.Platform//50 org.gnome.Sdk//50 org.flatpak.Builder
+            org.gnome.Platform//51 org.gnome.Sdk//51 org.flatpak.Builder
 
       - name: Lint Flatpak Manifest
         run: |
@@ -318,7 +319,7 @@ jobs:
           test "$(flatpak info --user --show-arch net.cattlecloud.only2fa)" = "$FLATPAK_ARCH"
           test "$(flatpak info --user --show-branch net.cattlecloud.only2fa)" = "stable"
           test "$(flatpak info --user --show-runtime net.cattlecloud.only2fa)" = \
-            "org.gnome.Platform/${FLATPAK_ARCH}/50"
+            "org.gnome.Platform/${FLATPAK_ARCH}/51"
 
           metadata="$(flatpak info --user --show-metadata net.cattlecloud.only2fa)"
           printf '%s\n' "$metadata"
