@@ -38,7 +38,6 @@ just check     # tests plus desktop-file and AppStream validation
 just build     # compile a debug build without launching
 just release   # compile an optimized release build
 just deb       # build a Debian package in dist/
-just appimage  # build an AppImage in dist/ (downloads pinned tools on first use)
 just clean     # remove build output
 ```
 
@@ -50,20 +49,6 @@ repository's top-level Justfile.
 
 `just deb [version]` builds `dist/only2fa_<version>_<arch>.deb` and a matching
 `.sha256` checksum. The version defaults to the CMake project version.
-
-`just appimage [version]` builds
-`dist/Only2FA-<version>-<appimage_arch>.AppImage` with matching `.zsync` and
-`.sha256` files, where `<appimage_arch>` is `x86_64` or `aarch64`. It first runs
-`just appimage-tools` to download pinned AppImage tooling into `build/tools/`
-and verifies its SHA-256 checksums. The AppDir bundles the GTK 4, libadwaita,
-libsecret, and OpenSSL runtime, includes the PNG icon rendered from the SVG,
-and embeds `gh-releases-zsync` update information pointing at this repository's
-GitHub Releases. It also bundles the glibc runtime, its dynamic loader,
-libstdc++/libgcc, and the remaining non-driver runtime libraries (including
-harfbuzz, fribidi, fontconfig, freetype, X11/xcb, and Wayland client) so the
-AppImage is self-contained and runs on older glibc-based distributions such as
-Ubuntu 22.04 instead of inheriting the Ubuntu 24.04 build host's glibc or
-library requirements.
 
 `snap/snapcraft.yaml` defines a strict, GNOME-extension snap based on `core24`.
 From this `Linux/` directory, `snapcraft pack --destructive-mode` builds a
@@ -78,15 +63,11 @@ sudo snap connect only2fa:password-manager-service
 Tagged releases are built and published by
 `.github/workflows/release-linux.yaml` on Ubuntu 24.04 runners for `amd64` and
 `arm64`. The workflow runs the checks and tests, builds the Debian packages with
-`just deb`, builds the snaps with Snapcraft, and builds the AppImages with
-`just appimage` in separate jobs. The unsigned `.deb` files, `.snap` files, and
-`Only2FA-<version>-<arch>.AppImage` files, with matching checksums and `.zsync`
-files for the AppImages, are uploaded as workflow artifacts and attached to the
-GitHub Release for the tag. The `.snap` files are intended to be uploaded
-manually to the Snap Store dashboard. The `.AppImage` files are intended to be
-uploaded manually to AppImageHub; each image already contains AppStream
-metadata, a top-level desktop file and PNG icon, and embedded GitHub Releases
-zsync update information.
+`just deb`, and builds the snaps with Snapcraft in a separate job. Both the
+unsigned `.deb` files and the `.snap` files, with matching checksums, are
+uploaded as workflow artifacts and attached to the GitHub Release for the tag.
+The `.snap` files are intended to be uploaded manually to the Snap Store
+dashboard.
 
 ## Using the app
 
@@ -175,7 +156,6 @@ Linux/
   data/                    stylesheet, symbolic icons, app icon, desktop metadata
   packaging/               Debian copyright file
   snap/                    Snapcraft configuration for the core24 GNOME snap
-  appimage/                AppImageHub square logo assets (SVG and 480x480 PNG)
   tests/                   GoogleTest unit tests
   LICENSE                  BSD-3-Clause license bundled into the app
 ```
