@@ -446,13 +446,45 @@ appimage version="": appimage-tools
         install -m 0755 "$(realpath "$src")" "$appdir/usr/lib/$lib"
     done
 
+    # linuxdeploy leaves these common runtime libraries to the host, but host
+    # versions can be older than the bundled toolkit (for example Ubuntu 22.04
+    # libharfbuzz lacks symbols required by Ubuntu 24.04 libpango). Bundle the
+    # build host's matching versions so the AppDir is self-contained.
+    for lib in \
+        libcom_err.so.2 \
+        libexpat.so.1 \
+        libfontconfig.so.1 \
+        libfreetype.so.6 \
+        libfribidi.so.0 \
+        libgmp.so.10 \
+        libgpg-error.so.0 \
+        libharfbuzz.so.0 \
+        libwayland-client.so.0 \
+        libX11.so.6 \
+        libxcb.so.1 \
+        libz.so.1; do
+        src="$host_libdir/$lib"
+        if [ ! -e "$src" ]; then
+            echo "missing host runtime library $src" >&2
+            exit 1
+        fi
+        install -m 0755 "$(realpath "$src")" "$appdir/usr/lib/$lib"
+    done
+
+    pixbuf_loader_dir="$(find "$appdir/usr/lib/gdk-pixbuf-2.0" -type d -name loaders -print -quit 2>/dev/null || true)"
+    if [ -z "$pixbuf_loader_dir" ]; then
+        echo "could not find the bundled gdk-pixbuf loaders directory" >&2
+        exit 1
+    fi
+    pixbuf_loader_rel="${pixbuf_loader_dir#"$appdir/"}"
+
     cat > "$appdir/AppRun" <<EOF
     #! /usr/bin/env bash
     set -e
     this_dir="\$(readlink -f "\$(dirname "\$0")")"
     export APPDIR="\${APPDIR:-\$this_dir}"
     source "\$this_dir/apprun-hooks/linuxdeploy-plugin-gtk.sh"
-    exec "\$this_dir/usr/lib/${loader_name}" --library-path "\$this_dir/usr/lib" "\$this_dir/usr/bin/only2fa" "\$@"
+    exec "\$this_dir/usr/lib/${loader_name}" --library-path "\$this_dir/usr/lib:\$this_dir/${pixbuf_loader_rel}" "\$this_dir/usr/bin/only2fa" "\$@"
     EOF
     chmod 0755 "$appdir/AppRun"
     rm -f "$appdir/AppRun.wrapped"
