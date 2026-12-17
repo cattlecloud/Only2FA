@@ -404,13 +404,16 @@ appimage version="": appimage-tools
     rm -f "$image" "$image.zsync" "$image.sha256"
 
     update_info="gh-releases-zsync|cattlecloud|Only2FA|latest|Only2FA-*-${appimage_arch}.AppImage.zsync"
-    PATH="$tools_dir/plugin:$PATH" \
-    ARCH="$appimage_arch" \
-    VERSION="$version" \
-    "$appimagetool" \
-        --runtime-file "$runtime" \
-        --updateinformation "$update_info" \
-        "$appdir" "$image"
+    (
+        cd "$dist_dir"
+        PATH="$tools_dir/plugin:$PATH" \
+        ARCH="$appimage_arch" \
+        VERSION="$version" \
+        "$appimagetool" \
+            --runtime-file "$runtime" \
+            --updateinformation "$update_info" \
+            "$appdir" "$image_name"
+    )
 
     test -f "$image"
     test -f "$image.zsync"
