@@ -33,6 +33,11 @@ deps:
         libssl-dev
         libglib2.0-dev
         libgtest-dev
+        libgirepository1.0-dev
+        librsvg2-dev
+        librsvg2-bin
+        patchelf
+        zsync
         desktop-file-utils
         appstream
         dpkg-dev
@@ -213,6 +218,205 @@ deb version="":
     dpkg-deb --root-owner-group --build "$pkgroot" "$dist_dir/$deb_name"
     (cd "$dist_dir" && sha256sum "$deb_name" > "$deb_name.sha256")
     echo "created $dist_dir/$deb_name"
+
+# download pinned tools for building AppImages
+[group('bootstrap')]
+appimage-tools:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    arch="$(dpkg --print-architecture)"
+    case "$arch" in
+        amd64) appimage_arch="x86_64" ;;
+        arm64) appimage_arch="aarch64" ;;
+        *)
+            echo "unsupported Debian architecture for AppImage: $arch" >&2
+            exit 1
+            ;;
+    esac
+
+    tools_dir="{{build_dir}}/tools"
+    mkdir -p "$tools_dir"
+
+    fetch() {
+        local url="$1"
+        local dest="$2"
+        local sha="$3"
+        if [ -f "$dest" ] && printf '%s  %s\n' "$sha" "$dest" | sha256sum -c --status -; then
+            return 0
+        fi
+        echo "downloading $(basename "$dest")"
+        curl -fsSL --retry 3 --retry-delay 2 -o "$dest.tmp" "$url"
+        if ! printf '%s  %s\n' "$sha" "$dest.tmp" | sha256sum -c --status -; then
+            rm -f "$dest.tmp"
+            echo "checksum mismatch for $(basename "$dest")" >&2
+            exit 1
+        fi
+        mv "$dest.tmp" "$dest"
+    }
+
+    extract() {
+        local image="$1"
+        local dest="$2"
+        if [ -x "$dest/AppRun" ]; then
+            return 0
+        fi
+        rm -rf "$dest" "$tools_dir/squashfs-root"
+        echo "extracting $(basename "$image")"
+        (cd "$tools_dir" && "$image" --appimage-extract >/dev/null)
+        mv "$tools_dir/squashfs-root" "$dest"
+    }
+
+    case "$appimage_arch" in
+        x86_64)
+            linuxdeploy_sha="c20cd71e3a4e3b80c3483cef793cda3f4e990aca14014d23c544ca3ce1270b4d"
+            appimagetool_sha="ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0"
+            runtime_sha="2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d"
+            ;;
+        aarch64)
+            linuxdeploy_sha="620095110d693282b8ebeb244a95b5e911cf8f65f76c88b4b47d16ae6346fcff"
+            appimagetool_sha="f0837e7448a0c1e4e650a93bb3e85802546e60654ef287576f46c71c126a9158"
+            runtime_sha="00cbdfcf917cc6c0ff6d3347d59e0ca1f7f45a6df1a428a0d6d8a78664d87444"
+            ;;
+    esac
+
+    linuxdeploy_image="$tools_dir/linuxdeploy-${appimage_arch}.AppImage"
+    fetch \
+        "https://github.com/linuxdeploy/linuxdeploy/releases/download/1-alpha-20251107-1/linuxdeploy-${appimage_arch}.AppImage" \
+        "$linuxdeploy_image" "$linuxdeploy_sha"
+    chmod +x "$linuxdeploy_image"
+    extract "$linuxdeploy_image" "$tools_dir/linuxdeploy-${appimage_arch}"
+
+    appimagetool_image="$tools_dir/appimagetool-${appimage_arch}.AppImage"
+    fetch \
+        "https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-${appimage_arch}.AppImage" \
+        "$appimagetool_image" "$appimagetool_sha"
+    chmod +x "$appimagetool_image"
+    extract "$appimagetool_image" "$tools_dir/appimagetool-${appimage_arch}"
+
+    plugin_dir="$tools_dir/plugin"
+    plugin="$plugin_dir/linuxdeploy-plugin-gtk"
+    mkdir -p "$plugin_dir"
+    fetch \
+        "https://raw.githubusercontent.com/linuxdeploy/linuxdeploy-plugin-gtk/7a3fbc31a9e5075073ff8790f26effbac5f84453/linuxdeploy-plugin-gtk.sh" \
+        "$plugin" "b0f4cbc684a0103a9651f0955b635eaea0096b3a66c0f5a2c2aa337960375171"
+    chmod +x "$plugin"
+
+    runtime="$tools_dir/type2-runtime-${appimage_arch}"
+    fetch \
+        "https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-${appimage_arch}" \
+        "$runtime" "$runtime_sha"
+    chmod +x "$runtime"
+
+    echo "AppImage tools ready in $tools_dir for $appimage_arch"
+
+# build an AppImage for AppImageHub
+[group('deploy')]
+appimage version="": appimage-tools
+    #!/usr/bin/env bash
+    set -euo pipefail
+    umask 022
+
+    version="{{ version }}"
+    if [ -z "$version" ]; then
+        version="$(sed -n 's/^project(only2fa VERSION \([0-9][0-9.]*\).*/\1/p' "{{root}}/CMakeLists.txt")"
+    fi
+    version="${version#v}"
+    if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+        echo "version must look like 1.2.3 (got '$version')" >&2
+        exit 1
+    fi
+
+    arch="$(dpkg --print-architecture)"
+    case "$arch" in
+        amd64) appimage_arch="x86_64" ;;
+        arm64) appimage_arch="aarch64" ;;
+        *)
+            echo "unsupported Debian architecture for AppImage: $arch" >&2
+            exit 1
+            ;;
+    esac
+
+    for tool in rsvg-convert zsyncmake patchelf file dpkg-architecture; do
+        if ! command -v "$tool" >/dev/null 2>&1; then
+            echo "Missing $tool. Run 'just deps' first." >&2
+            exit 1
+        fi
+    done
+
+    if ! pkg-config --exists \
+        gtk4 libadwaita-1 libsecret-1 libcrypto \
+        gdk-pixbuf-2.0 librsvg-2.0 gobject-introspection-1.0; then
+        echo "Missing build dependencies. Run 'just deps' first." >&2
+        exit 1
+    fi
+
+    tools_dir="{{build_dir}}/tools"
+    linuxdeploy="$tools_dir/linuxdeploy-${appimage_arch}/AppRun"
+    appimagetool="$tools_dir/appimagetool-${appimage_arch}/AppRun"
+    runtime="$tools_dir/type2-runtime-${appimage_arch}"
+    for tool in "$linuxdeploy" "$appimagetool" "$runtime" "$tools_dir/plugin/linuxdeploy-plugin-gtk"; do
+        if [ ! -x "$tool" ]; then
+            echo "Missing $tool. Run 'just appimage-tools' first." >&2
+            exit 1
+        fi
+    done
+
+    work_dir="{{build_dir}}/appimage-${appimage_arch}"
+    build_dir="$work_dir/build"
+    appdir="$work_dir/AppDir"
+    rm -rf "$work_dir"
+    mkdir -p "$appdir"
+
+    cmake -S "{{root}}" -B "$build_dir" -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DONLY2FA_BUILD_TESTS=OFF \
+        -DONLY2FA_VERSION="$version"
+    cmake --build "$build_dir" --target only2fa --parallel
+    DESTDIR="$appdir" cmake --install "$build_dir" --prefix /usr --strip
+
+    rsvg-convert --width 256 --height 256 \
+        -o "$work_dir/net.cattlecloud.only2fa.png" \
+        "{{root}}/data/icons/scalable/apps/net.cattlecloud.only2fa.svg"
+    install -m 0644 "$work_dir/net.cattlecloud.only2fa.png" \
+        "$appdir/net.cattlecloud.only2fa.png"
+    ln -sf net.cattlecloud.only2fa.png "$appdir/.DirIcon"
+    install -d "$appdir/usr/share/icons/hicolor/256x256/apps"
+    install -m 0644 "$work_dir/net.cattlecloud.only2fa.png" \
+        "$appdir/usr/share/icons/hicolor/256x256/apps/net.cattlecloud.only2fa.png"
+    install -m 0644 "{{root}}/data/net.cattlecloud.only2fa.desktop" \
+        "$appdir/net.cattlecloud.only2fa.desktop"
+
+    PATH="$tools_dir/plugin:$PATH" \
+    LINUXDEPLOY="$linuxdeploy" \
+    DEPLOY_GTK_VERSION=4 \
+    "$linuxdeploy" \
+        --appdir "$appdir" \
+        --executable "$appdir/usr/bin/only2fa" \
+        --desktop-file "$appdir/net.cattlecloud.only2fa.desktop" \
+        --icon-file "$appdir/net.cattlecloud.only2fa.png" \
+        --plugin gtk
+
+    dist_dir="{{root}}/dist"
+    mkdir -p "$dist_dir"
+    image_name="Only2FA-${version}-${appimage_arch}.AppImage"
+    image="$dist_dir/$image_name"
+    rm -f "$image" "$image.zsync" "$image.sha256"
+
+    update_info="gh-releases-zsync|cattlecloud|Only2FA|latest|Only2FA-*-${appimage_arch}.AppImage.zsync"
+    PATH="$tools_dir/plugin:$PATH" \
+    ARCH="$appimage_arch" \
+    VERSION="$version" \
+    "$appimagetool" \
+        --runtime-file "$runtime" \
+        --updateinformation "$update_info" \
+        "$appdir" "$image"
+
+    test -f "$image"
+    test -f "$image.zsync"
+    (cd "$dist_dir" && sha256sum "$image_name" > "$image_name.sha256")
+    (cd "$dist_dir" && sha256sum -c "$image_name.sha256")
+    echo "created $image"
 
 # remove build output
 [group('build')]
