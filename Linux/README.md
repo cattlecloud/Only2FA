@@ -61,14 +61,14 @@ already connected:
 sudo snap connect only2fa:password-manager-service
 ```
 
-`flatpak/net.cattlecloud.only2fa.yaml` builds a Flatpak using the GNOME 50
+`flatpak/net.cattlecloud.only2fa.yaml` builds a Flatpak using the GNOME 51
 runtime and SDK. Install those and `flatpak-builder`, then build and run it
 locally from this `Linux/` directory:
 
 ```sh
 flatpak remote-add --user --if-not-exists flathub \
   https://flathub.org/repo/flathub.flatpakrepo
-flatpak install --user flathub org.gnome.Platform//50 org.gnome.Sdk//50
+flatpak install --user flathub org.gnome.Platform//51 org.gnome.Sdk//51
 flatpak-builder --user --install --force-clean --default-branch=stable \
   build/flatpak flatpak/net.cattlecloud.only2fa.yaml
 flatpak run net.cattlecloud.only2fa
@@ -190,7 +190,7 @@ Linux/
   data/                    stylesheet, symbolic icons, app icon, desktop metadata
   packaging/               Debian copyright file
   snap/                    Snapcraft configuration for the core24 GNOME snap
-  flatpak/                 Flatpak manifest for the GNOME 50 runtime
+  flatpak/                 Flatpak manifest for the GNOME 51 runtime
   tests/                   GoogleTest unit tests
   LICENSE                  BSD-3-Clause license bundled into the app
 ```
