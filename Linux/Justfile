@@ -337,7 +337,7 @@ appimage version="": appimage-tools
             ;;
     esac
 
-    for tool in rsvg-convert zsyncmake patchelf file dpkg-architecture; do
+    for tool in rsvg-convert zsyncmake patchelf file dpkg-architecture readelf c++; do
         if ! command -v "$tool" >/dev/null 2>&1; then
             echo "Missing $tool. Run 'just deps' first." >&2
             exit 1
@@ -396,6 +396,66 @@ appimage version="": appimage-tools
         --desktop-file "$appdir/net.cattlecloud.only2fa.desktop" \
         --icon-file "$appdir/net.cattlecloud.only2fa.png" \
         --plugin gtk
+
+    # Bundle the C/C++ runtime and dynamic loader so the AppImage runs on older
+    # glibc-based distributions (for example Ubuntu 22.04) without depending on
+    # the build host's runtime versions. linuxdeploy excludes these by default.
+    multiarch="$(dpkg-architecture -qDEB_HOST_MULTIARCH)"
+    host_libdir="/lib/$multiarch"
+    loader_path="$(readelf -l "$appdir/usr/bin/only2fa" | sed -n 's/.*Requesting program interpreter: \(.*\)\]/\1/p')"
+    if [ -z "$loader_path" ] || [ ! -f "$loader_path" ]; then
+        echo "could not determine the ELF interpreter for only2fa" >&2
+        exit 1
+    fi
+    loader_name="$(basename "$loader_path")"
+    install -m 0755 "$(realpath "$loader_path")" "$appdir/usr/lib/$loader_name"
+
+    for lib in \
+        libc.so.6 \
+        libm.so.6 \
+        libpthread.so.0 \
+        libdl.so.2 \
+        librt.so.1 \
+        libresolv.so.2 \
+        libutil.so.1; do
+        src="$host_libdir/$lib"
+        if [ ! -e "$src" ]; then
+            echo "missing host runtime library $src" >&2
+            exit 1
+        fi
+        install -m 0755 "$(realpath "$src")" "$appdir/usr/lib/$lib"
+    done
+
+    for lib in libanl.so.1 libBrokenLocale.so.1 libmvec.so.1 libthread_db.so.1; do
+        src="$host_libdir/$lib"
+        [ -e "$src" ] || continue
+        install -m 0755 "$(realpath "$src")" "$appdir/usr/lib/$lib"
+    done
+
+    for src in "$host_libdir"/libnss_*.so.2; do
+        [ -e "$src" ] || continue
+        install -m 0755 "$(realpath "$src")" "$appdir/usr/lib/$(basename "$src")"
+    done
+
+    for lib in libstdc++.so.6 libgcc_s.so.1; do
+        src="$(c++ -print-file-name="$lib")"
+        if [ ! -e "$src" ]; then
+            echo "missing host C++ runtime library $lib" >&2
+            exit 1
+        fi
+        install -m 0755 "$(realpath "$src")" "$appdir/usr/lib/$lib"
+    done
+
+    cat > "$appdir/AppRun" <<EOF
+    #! /usr/bin/env bash
+    set -e
+    this_dir="\$(readlink -f "\$(dirname "\$0")")"
+    export APPDIR="\${APPDIR:-\$this_dir}"
+    source "\$this_dir/apprun-hooks/linuxdeploy-plugin-gtk.sh"
+    exec "\$this_dir/usr/lib/${loader_name}" --library-path "\$this_dir/usr/lib" "\$this_dir/usr/bin/only2fa" "\$@"
+    EOF
+    chmod 0755 "$appdir/AppRun"
+    rm -f "$appdir/AppRun.wrapped"
 
     dist_dir="{{root}}/dist"
     mkdir -p "$dist_dir"

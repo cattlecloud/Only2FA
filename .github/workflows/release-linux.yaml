@@ -305,6 +305,21 @@ jobs:
           test -f "$appdir/apprun-hooks/linuxdeploy-plugin-gtk.sh"
           test -f "$appdir/usr/share/icons/hicolor/256x256/apps/net.cattlecloud.only2fa.png"
           find "$appdir/usr/lib" -name 'libgtk-4.so*' -print -quit | grep -q .
+          test -f "$appdir/usr/lib/libc.so.6"
+          test -f "$appdir/usr/lib/libstdc++.so.6"
+          test -f "$appdir/usr/lib/libgcc_s.so.1"
+          loader="$(basename "$(readelf -l "$appdir/usr/bin/only2fa" | sed -n 's/.*Requesting program interpreter: \(.*\)\]/\1/p')")"
+          test -n "$loader"
+          test -f "$appdir/usr/lib/$loader"
+          test ! -e "$appdir/AppRun.wrapped"
+          grep -q "/usr/lib/$loader" "$appdir/AppRun"
+          ldd_output="$("$appdir/usr/lib/$loader" --library-path "$appdir/usr/lib" --list "$appdir/usr/bin/only2fa" 2>&1)"
+          if printf '%s\n' "$ldd_output" | grep -q 'not found'; then
+            printf '%s\n' "$ldd_output"
+            exit 1
+          fi
+          printf '%s\n' "$ldd_output" | grep -qF "$appdir/usr/lib/libc.so.6"
+          printf '%s\n' "$ldd_output" | grep -qF "$appdir/usr/lib/libstdc++.so.6"
           desktop-file-validate "$appdir/net.cattlecloud.only2fa.desktop"
           grep -qx 'Icon=net.cattlecloud.only2fa' "$appdir/net.cattlecloud.only2fa.desktop"
           grep -qx "X-AppImage-Version=${VERSION}" "$appdir/net.cattlecloud.only2fa.desktop"
