@@ -316,8 +316,8 @@ jobs:
           export FLATPAK_USER_DIR="$verify_dir"
           flatpak install --user --noninteractive --no-deps --bundle "$bundle"
 
-          test "$(flatpak info --user --show-arch net.cattlecloud.only2fa)" = "$FLATPAK_ARCH"
-          test "$(flatpak info --user --show-branch net.cattlecloud.only2fa)" = "stable"
+          test "$(flatpak info --user --show-ref net.cattlecloud.only2fa)" = \
+            "app/net.cattlecloud.only2fa/${FLATPAK_ARCH}/stable"
           test "$(flatpak info --user --show-runtime net.cattlecloud.only2fa)" = \
             "org.gnome.Platform/${FLATPAK_ARCH}/51"
 
