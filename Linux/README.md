@@ -171,6 +171,7 @@ Linux/
   data/                    stylesheet, symbolic icons, app icon, desktop metadata
   packaging/               Debian copyright file
   snap/                    Snapcraft configuration for the core24 GNOME snap
+  appimage/                AppImageHub square logo assets (SVG and 480x480 PNG)
   tests/                   GoogleTest unit tests
   LICENSE                  BSD-3-Clause license bundled into the app
 ```
