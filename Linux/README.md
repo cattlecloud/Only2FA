@@ -58,8 +58,10 @@ repository's top-level Justfile.
 and verifies its SHA-256 checksums. The AppDir bundles the GTK 4, libadwaita,
 libsecret, and OpenSSL runtime, includes the PNG icon rendered from the SVG,
 and embeds `gh-releases-zsync` update information pointing at this repository's
-GitHub Releases. Building on Ubuntu 24.04 gives the AppImage the same minimum
-glibc baseline as the documented supported distributions.
+GitHub Releases. It also bundles the glibc runtime, its dynamic loader, and
+libstdc++/libgcc so the AppImage is self-contained and runs on older glibc-based
+distributions such as Ubuntu 22.04 instead of inheriting the Ubuntu 24.04 build
+host's glibc requirement.
 
 `snap/snapcraft.yaml` defines a strict, GNOME-extension snap based on `core24`.
 From this `Linux/` directory, `snapcraft pack --destructive-mode` builds a
