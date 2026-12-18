@@ -20,6 +20,7 @@ modules:
     build-options:
       secret-env:
         - ONLY2FA_VERSION
+        - ONLY2FA_RELEASE_DATE
     build-commands:
       - |
         set -euo pipefail
@@ -32,12 +33,6 @@ modules:
         if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
           echo "invalid Flatpak version '$version': expected something like 1.2.3" >&2
           exit 1
-        fi
-
-        metainfo="data/net.cattlecloud.only2fa.metainfo.xml"
-        if ! grep -Fq "<release version=\"${version}\"" "$metainfo"; then
-          today="$(date -u +%F)"
-          sed -i "s|<releases>|<releases>\n    <release version=\"${version}\" date=\"${today}\"/>|" "$metainfo"
         fi
 
         cmake -S . -B flatpak-build -G Ninja \

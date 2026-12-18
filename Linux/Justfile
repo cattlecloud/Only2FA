@@ -94,7 +94,7 @@ check: test
         echo "desktop-file-validate not installed; skipping desktop file check"; \
     fi
     @if command -v appstreamcli >/dev/null 2>&1; then \
-        appstreamcli validate --no-net "{{root}}/data/net.cattlecloud.only2fa.metainfo.xml"; \
+        appstreamcli validate --no-net "{{build_dir}}/net.cattlecloud.only2fa.metainfo.xml"; \
     else \
         echo "appstreamcli not installed; skipping AppStream check"; \
     fi
