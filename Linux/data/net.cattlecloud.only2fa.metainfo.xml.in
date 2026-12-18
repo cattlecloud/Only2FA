@@ -15,7 +15,7 @@
     </p>
     <p>
       Paste a setup key or an otpauth:// setup link to add an account. Add as
-      many accounts as you need? A countdown ring tracks when each code will
+      many accounts as you need. A countdown ring tracks when each code will
       refresh.
     </p>
     <p>
@@ -38,6 +38,28 @@
   </categories>
   <url type="homepage">https://onlylogins.net/only2fa</url>
   <url type="bugtracker">https://github.com/cattlecloud/Only2FA/issues</url>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://cattlecloudcdn.nyc3.cdn.digitaloceanspaces.com/onlylogins/basics/only2fa-sc-1.png</image>
+      <caption>Empty account list</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://cattlecloudcdn.nyc3.cdn.digitaloceanspaces.com/onlylogins/basics/only2fa-sc-2.png</image>
+      <caption>Adding an account with a setup key</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://cattlecloudcdn.nyc3.cdn.digitaloceanspaces.com/onlylogins/basics/only2fa-sc-3.png</image>
+      <caption>Adding an account with an otpauth:// setup link</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://cattlecloudcdn.nyc3.cdn.digitaloceanspaces.com/onlylogins/basics/only2fa-sc-4.png</image>
+      <caption>Accounts with live codes and countdown rings</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://cattlecloudcdn.nyc3.cdn.digitaloceanspaces.com/onlylogins/basics/only2fa-sc-5.png</image>
+      <caption>About dialog</caption>
+    </screenshot>
+  </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
     <release version="@ONLY2FA_VERSION@" date="@ONLY2FA_RELEASE_DATE@">
