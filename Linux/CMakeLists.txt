@@ -3,7 +3,7 @@
 
 cmake_minimum_required(VERSION 3.22)
 
-project(only2fa VERSION 0.1.0 LANGUAGES C CXX)
+project(only2fa VERSION 0.0.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -12,7 +12,55 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(ONLY2FA_BUILD_TESTS "Build the Only2FA unit tests" ON)
 option(ONLY2FA_WERROR "Treat compiler warnings as errors" OFF)
+
 set(ONLY2FA_VERSION "${PROJECT_VERSION}" CACHE STRING "Only2FA application version")
+if(NOT ONLY2FA_VERSION MATCHES "^[0-9]+\\.[0-9]+\\.[0-9]+$")
+    message(FATAL_ERROR "ONLY2FA_VERSION must look like 1.2.3 (got '${ONLY2FA_VERSION}')")
+endif()
+
+set(ONLY2FA_RELEASE_DATE "" CACHE STRING "Only2FA release date (YYYY-MM-DD)")
+if(NOT ONLY2FA_RELEASE_DATE)
+    if(DEFINED ENV{ONLY2FA_RELEASE_DATE} AND NOT "$ENV{ONLY2FA_RELEASE_DATE}" STREQUAL "")
+        set(ONLY2FA_RELEASE_DATE "$ENV{ONLY2FA_RELEASE_DATE}")
+    endif()
+endif()
+if(NOT ONLY2FA_RELEASE_DATE AND DEFINED ENV{SOURCE_DATE_EPOCH} AND NOT "$ENV{SOURCE_DATE_EPOCH}" STREQUAL "")
+    execute_process(
+        COMMAND date -u -d "@$ENV{SOURCE_DATE_EPOCH}" "+%Y-%m-%d"
+        OUTPUT_VARIABLE ONLY2FA_RELEASE_DATE
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+        RESULT_VARIABLE ONLY2FA_DATE_RESULT
+        ERROR_QUIET
+    )
+    if(NOT ONLY2FA_DATE_RESULT EQUAL 0)
+        set(ONLY2FA_RELEASE_DATE "")
+    endif()
+endif()
+if(NOT ONLY2FA_RELEASE_DATE)
+    find_program(GIT_EXECUTABLE git)
+    if(GIT_EXECUTABLE)
+        execute_process(
+            COMMAND "${GIT_EXECUTABLE}" -C "${CMAKE_CURRENT_SOURCE_DIR}" log -1 --format=%cs
+            OUTPUT_VARIABLE ONLY2FA_RELEASE_DATE
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+            RESULT_VARIABLE ONLY2FA_DATE_RESULT
+            ERROR_QUIET
+        )
+        if(NOT ONLY2FA_DATE_RESULT EQUAL 0)
+            set(ONLY2FA_RELEASE_DATE "")
+        endif()
+    endif()
+endif()
+if(NOT ONLY2FA_RELEASE_DATE MATCHES "^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]$")
+    message(FATAL_ERROR "ONLY2FA_RELEASE_DATE must be set to a date like 2026-12-18 (got '${ONLY2FA_RELEASE_DATE}')")
+endif()
+
+set(ONLY2FA_METAINFO "${CMAKE_CURRENT_BINARY_DIR}/net.cattlecloud.only2fa.metainfo.xml")
+configure_file(
+    "${CMAKE_CURRENT_SOURCE_DIR}/data/net.cattlecloud.only2fa.metainfo.xml.in"
+    "${ONLY2FA_METAINFO}"
+    @ONLY
+)
 
 include(GNUInstallDirs)
 
@@ -96,7 +144,7 @@ install(FILES data/net.cattlecloud.only2fa.desktop
     DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 install(FILES data/icons/scalable/apps/net.cattlecloud.only2fa.svg
     DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
-install(FILES data/net.cattlecloud.only2fa.metainfo.xml
+install(FILES "${ONLY2FA_METAINFO}"
     DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
 
 function(only2fa_enable_warnings target)

@@ -26,7 +26,12 @@ jobs:
     outputs:
       tag: ${{ steps.version.outputs.tag }}
       version: ${{ steps.version.outputs.version }}
+      date: ${{ steps.version.outputs.date }}
     steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
       - name: Resolve Version
         id: version
         env:
@@ -39,9 +44,11 @@ jobs:
             echo "invalid release ref '$tag': expected a tag like v1.2.3" >&2
             exit 1
           fi
+          date="$(git log -1 --format=%cs)"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "Packaging Only2FA $version ($tag)"
+          echo "date=$date" >> "$GITHUB_OUTPUT"
+          echo "Packaging Only2FA $version ($tag) on $date"
 
   package:
     name: Release Linux Debian Package (${{ matrix.arch }})
@@ -94,6 +101,8 @@ jobs:
         run: just check
 
       - name: Build Debian Package
+        env:
+          ONLY2FA_RELEASE_DATE: ${{ needs.prepare.outputs.date }}
         run: just deb "${{ needs.prepare.outputs.version }}"
 
       - name: Validate Package
@@ -176,11 +185,13 @@ jobs:
       - name: Build Snap Package
         env:
           VERSION: ${{ needs.prepare.outputs.version }}
+          DATE: ${{ needs.prepare.outputs.date }}
         run: |
           set -euo pipefail
           mkdir -p dist
           sudo env PATH="/snap/snapcraft/current/libexec/snapcraft:/snap/bin:$PATH" \
             ONLY2FA_VERSION="$VERSION" \
+            ONLY2FA_RELEASE_DATE="$DATE" \
             /snap/snapcraft/current/bin/snapcraft pack \
               --destructive-mode --output dist
 
@@ -278,6 +289,7 @@ jobs:
         env:
           VERSION: ${{ needs.prepare.outputs.version }}
           ONLY2FA_VERSION: ${{ needs.prepare.outputs.version }}
+          ONLY2FA_RELEASE_DATE: ${{ needs.prepare.outputs.date }}
           ARCH: ${{ matrix.arch }}
           FLATPAK_ARCH: ${{ matrix.flatpak_arch }}
         run: |
@@ -304,6 +316,7 @@ jobs:
       - name: Validate Package
         env:
           VERSION: ${{ needs.prepare.outputs.version }}
+          RELEASE_DATE: ${{ needs.prepare.outputs.date }}
           ARCH: ${{ matrix.arch }}
           FLATPAK_ARCH: ${{ matrix.flatpak_arch }}
         run: |
@@ -336,7 +349,7 @@ jobs:
           test -f "$location/share/applications/net.cattlecloud.only2fa.desktop"
           test -f "$location/share/icons/hicolor/scalable/apps/net.cattlecloud.only2fa.svg"
           test -f "$location/share/metainfo/net.cattlecloud.only2fa.metainfo.xml"
-          grep -Fq "<release version=\"${VERSION}\"" \
+          grep -Fq "<release version=\"${VERSION}\" date=\"${RELEASE_DATE}\"" \
             "$location/share/metainfo/net.cattlecloud.only2fa.metainfo.xml"
 
           filename="only2fa_${VERSION}_${ARCH}.flatpak"

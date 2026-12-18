@@ -12,7 +12,7 @@
 #include <utility>
 
 #ifndef ONLY2FA_VERSION
-#define ONLY2FA_VERSION "0.1.0"
+#define ONLY2FA_VERSION "0.0.0"
 #endif
 
 namespace only2fa {
