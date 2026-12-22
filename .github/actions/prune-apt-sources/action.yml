@@ -1,0 +1,17 @@
+name: Remove Failing Third-Party Sources
+description: Remove apt source files pointing at packages.microsoft.com before running apt.
+
+runs:
+  using: composite
+  steps:
+    - name: Remove Failing Third-Party apt Sources
+      shell: bash
+      run: |
+        set -euo pipefail
+        shopt -s nullglob
+        for file in /etc/apt/sources.list.d/*; do
+          if grep -q 'packages\.microsoft\.com' "$file"; then
+            echo "removing $file"
+            sudo rm -f "$file"
+          fi
+        done
